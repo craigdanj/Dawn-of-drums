@@ -1,12 +1,12 @@
 # Architecture and lifecycle
 
-## Soniclaw integration
+## Ichos integration
 
-The application directly uses `soniclaw-core` processor/buffer/MIDI contracts, `soniclaw-sampler::MultiSampler` for fixed voice playback and round robins, `soniclaw-dsp` sinc interpolation/EQ/compressors/reverb/limiter, `soniclaw-engine` for device hosting, `soniclaw-device::OutputHost` for native audio, and `soniclaw-midi` input/SMF validation. The UI is native egui/eframe, not HTML, drawn with [crug](https://github.com/craigdanj/crug) skinnable audio controls (skeuomorphic skin, graphite palette with the Iron Room copper accent). Symphonia decodes the original MP3s and imported files off the audio callback.
+The application is built on Ichos, a path dependency at `../Ichos`. `plugin` wraps the drum processor as an Ichos instrument (`ichos::Plugin`); `ichos::standalone::Session` opens the audio device and MIDI inputs and runs it. Each articulation plays through an `ichos-sampler` `Sampler` (fixed voices, round robins, Catmull-Rom interpolation, click-free stealing). Channel EQ, compressors, the room reverb, parallel compression and the output limiter are `ichos-dsp` processors. `ichos-io` writes the WAV and reads and writes Standard MIDI Files. Symphonia decodes the original MP3s and imported files off the audio callback.
 
-`content` validates and decodes the factory manifest. `model` owns projects, validation and flattened schedules. `engine` implements the shared live/offline processor and bounded control queues. `export` writes streamed WAV and SMF. `app` owns UI, history, lifecycle, device selection and workers. `main` dispatches desktop/headless operations.
+The UI is drawn on the GPU with `ichos-vello` (Vello through wgpu), not HTML: its skeuomorphic skin on a graphite palette with the Iron Room copper accent. Text fields, the audio/MIDI settings window and keyboard shortcuts use the egui overlay ichos-vello draws over the panel.
 
-The copied framework is Soniclaw **0.144.0**, from `soniclaw-rust-audio-framework-v0.144.0-source.zip`, SHA-256 `1372e74a4bdaa1f5c67778a17020c33378e785a8aabd887904cfe155e148e3af`. DSP algorithms are not modified. Packaging may omit unused examples and rendered fixtures; see the vendoring receipt.
+`content` validates and decodes the factory manifest. `model` owns projects, validation and flattened schedules. `engine` implements the shared live/offline processor and bounded control queues. `export` writes streamed WAV and SMF. `audio` owns the device session and builds kits on a worker. `ui` owns the window, history, lifecycle, device selection and workers. `main` dispatches desktop/headless operations.
 
 ## Threads and ownership
 
@@ -14,7 +14,7 @@ The copied framework is Soniclaw **0.144.0**, from `soniclaw-rust-audio-framewor
 - The UI opens/closes CPAL streams and MIDI connections. A new prepared instrument replaces the old stream while stopped; it does not destroy a live processor from another thread.
 - One callback owns all sample voices and effects. Prepared slices, fixed voice slots and bounded events are used during processing.
 - One-producer/one-consumer queues carry prepared schedules, audition triggers and captured MIDI hits. The callback returns old boxed schedules to a retirement queue, and the UI frees them. A full schedule queue causes UI retries rather than callback allocation.
-- Each articulation has 16 voices plus Soniclaw's bounded retiring slot per voice. The app has at most 272 active voice slots, not an unlimited pool. All banks remain owned throughout playback. The original recording alternatives are immutable.
+- Each articulation has 16 voices plus a bounded retiring slot per voice, where a stolen note fades out over 5 ms. The app has at most 272 active voice slots, not an unlimited pool. All banks remain owned throughout playback. The original recording alternatives are immutable.
 - Levels/pan/mute/solo move toward new targets over approximately 5 ms. Sound reconstruction is explicit for structural controls; historical processor states and tails are not transferred across reconstruction.
 - MIDI capture records callback positions; the UI later inserts the returned hits into editable patterns. Hardware alignment/latency needs actual device testing.
 
@@ -41,4 +41,4 @@ Each lane event buffer has 1,024 entries/callback; audition and record queues ho
 - The editor is a first native implementation: no original JUCE project import, dedicated velocity lane, drag MIDI to DAW, separate kit snapshots or per-note articulation override.
 - Undo snapshots cover most discrete edits; continuously dragged scalar knobs do not create a separate undo step for every intermediate value.
 - Clock scheduling is deterministic for the same project/seed; hardware MIDI arrival and user audition are external inputs.
-- Fast playing can exhaust the bounded per-articulation voice pool. Sinc playback and dense effects still require profiling on target CPUs.
+- Fast playing can exhaust the bounded per-articulation voice pool. Sample playback and dense effects still require profiling on target CPUs.

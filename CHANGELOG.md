@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Moved from Soniclaw to the Ichos framework. Playback runs as an Ichos instrument in an Ichos standalone session; voices use the Ichos sampler (Catmull-Rom interpolation instead of Soniclaw's sinc), the effects use Ichos DSP (a different room reverb algorithm, and the limiter now looks ahead 1 ms), and WAV/MIDI files go through ichos-io. MIDI export is byte-identical; WAV renders match the Soniclaw build to within about 0.2 dB on average. The vendored Soniclaw source is removed.
+- Redrew the interface with ichos-vello on the GPU, replacing eframe and crug, with the same pages and controls. The drum grid fits its rows to the page and scrolls with the wheel (Shift for across).
 - Reskinned the desktop UI with crug's skeuomorphic controls: machined modules, a backlit transport readout, skinned performance pads with strike-height velocity, a colour-coded drum grid, meter-faders in the mixer, and EQ/dynamics/tone modules with a compressor curve in Channel FX.
 - Kit tab: a playable overhead picture of the kit (`assets/kit/overhead.png`) with clickable zones mapped onto it (default view, pads one click away). Snare rim and shell, hi-hat edge/middle/bell and pedal, and ride bell have their own articulations; pieces light up on hits and during playback. Quick trackpad taps on the kit and pads now always register.
 - Updated eframe to 0.38 (required by crug). crug is a path dependency at `../crug`.

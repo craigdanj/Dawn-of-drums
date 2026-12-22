@@ -1,5 +1,7 @@
 # Executed validation — 0.1.0
 
+These results, and the receipts in `docs/validation`, are for the 0.1.0 build on Soniclaw and egui. Iron Room has since moved to Ichos and ichos-vello; see the changelog.
+
 Executed on Linux x86_64 on 2026-11-21 with Rust 1.100.0. This report separates application checks from physical-device and target-platform acceptance.
 
 ## Passed

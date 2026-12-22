@@ -1,6 +1,6 @@
-# Iron Room · Soniclaw Edition
+# Iron Room
 
-A native Rust desktop acoustic drum sampler built with **Soniclaw 0.144.0**.
+A native Rust desktop acoustic drum sampler built on the **Ichos** audio framework, with a GPU-drawn **ichos-vello** interface.
 This is a separate implementation of Iron Room; no JUCE or browser runtime is used.
 
 ## Included
@@ -15,14 +15,14 @@ This is a separate implementation of Iron Room; no JUCE or browser runtime is us
 - Shared stereo room, parallel compression, master gain and a sample-peak output limiter; six starting mix presets.
 - Portable `.ironroom-s` projects, undo/redo and opt-in recovery of factory-only autosaves.
 - User WAV/MP3/FLAC/AIFF imports, velocity layers/round robins, encoded recordings embedded in explicit project saves.
-- Background **24-bit stereo WAV** and **480-PPQ MIDI** export; the WAV renderer uses the same Soniclaw processor as live playback.
+- Background **24-bit stereo WAV** and **480-PPQ MIDI** export; the WAV renderer uses the same processor as live playback.
 - Headless content inspection and rendering, platform build scripts and macOS/Windows/Linux CI configuration.
 
 This release is a **standalone application**. It does not yet provide VST3/AU/CLAP builds or import the previous JUCE `.ironroom` or browser session formats. See [known limits](docs/ARCHITECTURE.md#current-limits) and [validation](docs/VALIDATION.md).
 
 ## Build and run
 
-Install Rust **1.100 or later** and the native compiler tools for your platform. Soniclaw source is included under `vendor/soniclaw`; first builds still need internet access to download locked Cargo dependencies. The desktop UI uses the [crug](https://github.com/craigdanj/crug) widget library as a path dependency, so keep a `crug` checkout next to this folder (`../crug`). Build from this directory:
+Install Rust **1.100 or later** and the native compiler tools for your platform. Ichos is a path dependency, so keep an `Ichos` checkout next to this folder (`../Ichos`); first builds also need internet access to download locked Cargo dependencies. Build from this directory:
 
 ```sh
 cargo build --release --locked
@@ -31,9 +31,9 @@ cargo run --release --locked
 
 **macOS:** install Xcode Command Line Tools (`xcode-select --install`), then run `python3 scripts/package.py`. This produces `dist/Iron Room.app`, including the factory assets. The app is unsigned; Developer ID signing and notarization are not included.
 
-**Windows:** install the Rust MSVC toolchain and Visual Studio's **Desktop development with C++** workload. Run `python scripts/package.py`; keep `assets` beside `iron-room.exe` inside the generated portable folder. ASIO integration is not included; native output uses Soniclaw/CPAL's configured platform backend.
+**Windows:** install the Rust MSVC toolchain and Visual Studio's **Desktop development with C++** workload. Run `python scripts/package.py`; keep `assets` beside `iron-room.exe` inside the generated portable folder. ASIO integration is not included; native output uses CPAL's configured platform backend, through Ichos.
 
-**Linux:** install `build-essential pkg-config libasound2-dev libxkbcommon-dev libxkbcommon-x11-dev`. A working X11/XWayland desktop and OpenGL driver are required for this app's native UI. Run `python3 scripts/package.py` to create a portable folder. System GUI/audio libraries are not bundled.
+**Linux:** install `build-essential pkg-config libasound2-dev libxkbcommon-dev libxkbcommon-x11-dev`. A working X11/XWayland desktop and a Vulkan or OpenGL driver (for wgpu) are required for this app's native UI. Run `python3 scripts/package.py` to create a portable folder. System GUI/audio libraries are not bundled.
 
 ## Start making a groove
 
@@ -60,7 +60,7 @@ Imports support mono/stereo, 8–192 kHz, at most 30 seconds/file, 32 MiB/file, 
 
 Open **Audio / MIDI** to choose output/input and reconnect. The device's default sample rate and hardware buffer configuration are used; internal processing is split into blocks no larger than 512 frames. Stereo output is required. These 512 frames are a software processing bound, not a measured round-trip latency or guaranteed hardware buffer size.
 
-Input channel 0 accepts all channels. Note mapping follows the original Iron Room defaults. CC4 selects hi-hat openness; its direction is configurable. Polyphonic pressure releases the mapped cymbal. Start playback and enable **REC** to overdub triggers into the current pattern or the pattern referred to by a song clip. Repeated clips share their source pattern. Hardware timestamps use Soniclaw's callback clock; physical e-drum calibration remains target-device work.
+Input channel 0 accepts all channels. Note mapping follows the original Iron Room defaults. CC4 selects hi-hat openness; its direction is configurable. Polyphonic pressure releases the mapped cymbal. Start playback and enable **REC** to overdub triggers into the current pattern or the pattern referred to by a song clip. Repeated clips share their source pattern. Hardware timestamps use the audio callback's clock; physical e-drum calibration remains target-device work.
 
 ## Headless rendering
 
@@ -87,4 +87,4 @@ cargo clippy --locked --all-targets -- -D warnings
 
 ## Licence
 
-Application code: MIT. Soniclaw: MIT OR Apache-2.0; its licences remain in the vendored source. The Salamander recordings are by **Alexander Holm / Rytmenpinne**, distributed under **CC BY-SA 3.0 Unported**; this app reuses the Iron Room MP3s unchanged. Preserve [assets/SAMPLE-LICENSE](assets/SAMPLE-LICENSE) and [assets/SAMPLE-README.md](assets/SAMPLE-README.md) when redistributing. These are overhead recordings, not newly recorded separate close/room microphones. No commercial GGD or Kontakt recordings are included.
+Application code: MIT. Ichos and the other Rust dependencies keep their own licences; see [third-party attribution](docs/THIRD_PARTY.md). The Salamander recordings are by **Alexander Holm / Rytmenpinne**, distributed under **CC BY-SA 3.0 Unported**; this app reuses the Iron Room MP3s unchanged. Preserve [assets/SAMPLE-LICENSE](assets/SAMPLE-LICENSE) and [assets/SAMPLE-README.md](assets/SAMPLE-README.md) when redistributing. These are overhead recordings, not newly recorded separate close/room microphones. No commercial GGD or Kontakt recordings are included.
