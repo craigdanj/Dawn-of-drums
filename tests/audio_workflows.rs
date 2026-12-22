@@ -1,11 +1,13 @@
+use ichos::{
+    io::{midi_file::MidiFile, SampleFormat, WavReader, WavWriter},
+    Event, EventKind,
+};
 use iron_room_soniclaw::{
-    content::{Content, Library},
+    content::{Content, Library, Sample},
     engine::DrumProcessor,
     export,
     model::*,
 };
-use soniclaw_core::*;
-use soniclaw_dsp::Sample;
 use std::{
     collections::BTreeMap,
     path::PathBuf,
@@ -31,19 +33,22 @@ fn fixture() -> Arc<Content> {
                 groups.entry(name.clone()).or_insert_with(|| {
                     (0..3)
                         .map(|rr| {
-                            let data: Vec<_> = (0..4096)
-                                .flat_map(|i| {
-                                    let x = if i < 8 {
+                            let left: Vec<f32> = (0..4096)
+                                .map(|i| {
+                                    if i < 8 {
                                         0.
                                     } else {
                                         ((i as f32 * (0.08 + rr as f32 * 0.005)).sin()
                                             * (-i as f32 / 800.).exp())
                                             * 0.2
-                                    };
-                                    [x, x * 0.8]
+                                    }
                                 })
                                 .collect();
-                            Sample::new(data, 2, 44100., 60).unwrap()
+                            let right = left.iter().map(|x| x * 0.8).collect();
+                            Sample {
+                                channels: vec![left, right],
+                                sample_rate: 44100.,
+                            }
                         })
                         .collect::<Vec<_>>()
                 });
@@ -58,30 +63,21 @@ fn fixture() -> Arc<Content> {
         pcm_bytes: 0,
     })
 }
-fn context() -> ProcessContext<'static> {
-    ProcessContext {
-        events: &[],
-        transport: Transport::default(),
-    }
-}
+/// Renders `frames` frames in blocks of `parts` (cycled), interleaved.
 fn render(c: Arc<Content>, p: &Project, frames: usize, parts: &[usize]) -> Vec<f32> {
     let (mut processor, control) = DrumProcessor::new(c, p).unwrap();
-    processor
-        .prepare(ProcessSpec {
-            sample_rate: 44100.,
-            max_block_frames: 1024,
-            channels: 2,
-        })
-        .unwrap();
+    processor.prepare(44100., 1024).unwrap();
     control.play();
     let mut out = vec![0.; frames * 2];
+    let (mut l, mut r) = ([0f32; 1024], [0f32; 1024]);
     let (mut offset, mut part) = (0, 0);
     while offset < frames {
         let n = parts[part % parts.len()].min(frames - offset);
-        processor.process(
-            &mut AudioBuffer::new(&mut out[offset * 2..(offset + n) * 2], 2).unwrap(),
-            &context(),
-        );
+        processor.process(&mut l[..n], &mut r[..n], &[]);
+        for i in 0..n {
+            out[(offset + i) * 2] = l[i];
+            out[(offset + i) * 2 + 1] = r[i];
+        }
         offset += n;
         part += 1;
     }
@@ -145,21 +141,15 @@ fn prepared_audio_and_schedule_retirement_allocate_nothing() {
     let c = fixture();
     let p = Project::factory(&c);
     let (mut processor, mut control) = DrumProcessor::new(c.clone(), &p).unwrap();
-    processor
-        .prepare(ProcessSpec {
-            sample_rate: 44100.,
-            max_block_frames: 512,
-            channels: 2,
-        })
-        .unwrap();
-    let mut pcm = [0.; 1024];
+    processor.prepare(44100., 512).unwrap();
+    let (mut l, mut r) = ([0.; 512], [0.; 512]);
     control.play();
-    processor.process(&mut AudioBuffer::new(&mut pcm, 2).unwrap(), &context());
+    processor.process(&mut l, &mut r, &[]);
     control.publish(Schedule::build(&p, &c).unwrap());
     control.trigger(1, 127);
     let result = allocation_counter::measure(|| {
         for _ in 0..16 {
-            processor.process(&mut AudioBuffer::new(&mut pcm, 2).unwrap(), &context());
+            processor.process(&mut l, &mut r, &[]);
         }
     });
     assert_eq!(result.count_total, 0);
@@ -181,51 +171,34 @@ fn mute_and_solo_are_applied_before_room_and_parallel() {
     assert!(out.iter().all(|x| *x == 0.));
 }
 #[test]
-fn host_midi_offsets_and_hat_choking_reach_soniclaw_voices() {
+fn host_midi_offsets_and_hat_choking_reach_the_voices() {
     let c = fixture();
     let mut p = Project::factory(&c);
     p.patterns[0].events.clear();
     p.parallel = 0.;
     p.room = 0.;
     let (mut processor, control) = DrumProcessor::new(c, &p).unwrap();
-    processor
-        .prepare(ProcessSpec {
-            sample_rate: 44100.,
-            max_block_frames: 512,
-            channels: 2,
-        })
-        .unwrap();
-    let events = [
-        Event {
-            frame: 100,
-            message: MidiMessage::NoteOn {
-                channel: 9,
-                note: 26,
-                velocity: 127,
-            },
+    processor.prepare(44100., 512).unwrap();
+    let note = |time, key| Event {
+        time,
+        kind: EventKind::NoteOn {
+            channel: 9,
+            key,
+            velocity: 1.,
+            note_id: -1,
         },
-        Event {
-            frame: 350,
-            message: MidiMessage::NoteOn {
-                channel: 9,
-                note: 42,
-                velocity: 127,
-            },
-        },
-    ];
-    let mut pcm = [0.; 1024];
-    processor.process(
-        &mut AudioBuffer::new(&mut pcm, 2).unwrap(),
-        &ProcessContext {
-            events: &events,
-            transport: Transport::default(),
-        },
-    );
-    assert!(pcm[..200].iter().all(|x| *x == 0.));
-    assert!(pcm[220..700].iter().any(|x| x.abs() > 0.01));
+    };
+    let events = [note(100, 26), note(350, 42)];
+    let (mut l, mut r) = ([0.; 512], [0.; 512]);
+    processor.process(&mut l, &mut r, &events);
+    // the limiter's look-ahead delays the output
+    let late = processor.latency();
+    assert!(late < 100);
+    assert!(l[..100 + late].iter().all(|x| *x == 0.));
+    assert!(l[110 + late..350].iter().any(|x| x.abs() > 0.01));
     assert!(control.shared.dropped.load(Ordering::Relaxed) == 0);
     assert_eq!(processor.sample_voices(), 2);
-    processor.process(&mut AudioBuffer::new(&mut pcm, 2).unwrap(), &context());
+    processor.process(&mut l, &mut r, &[]);
     assert_eq!(
         processor.sample_voices(),
         1,
@@ -283,9 +256,14 @@ fn song_arrangement_and_midi_keep_odd_meter_and_fractional_timing() {
     let path = temp("groove.mid");
     let _ = std::fs::remove_file(&path);
     export::midi(&c, &p, &path).unwrap();
-    let clip = soniclaw_midi::file::MidiClip::read(&std::fs::read(&path).unwrap()).unwrap();
-    assert!(clip.events.iter().any(|e| e.tick == 320));
-    assert_eq!(clip.events.len(), 6);
+    let file = MidiFile::parse(&std::fs::read(&path).unwrap()).unwrap();
+    let notes: Vec<_> = file.tracks[0]
+        .events
+        .iter()
+        .filter(|e| e.as_note_on().is_some() || e.as_note_off().is_some())
+        .collect();
+    assert!(notes.iter().any(|e| e.tick == 320));
+    assert_eq!(notes.len(), 6);
     let _ = std::fs::remove_file(path);
 }
 #[test]
@@ -309,12 +287,11 @@ fn wav_export_is_finite_has_expected_duration_and_refuses_overwrite() {
     )
     .unwrap();
     assert_eq!(frames, 26460 + 52920);
-    let mut reader = hound::WavReader::open(&path).unwrap();
-    assert_eq!(reader.spec().bits_per_sample, 24);
-    assert_eq!(reader.duration() as u64, frames);
-    let pcm: Vec<_> = reader.samples::<i32>().map(|s| s.unwrap()).collect();
-    assert!(pcm.iter().any(|s| s.abs() > 1000));
-    assert!(pcm.iter().all(|s| s.abs() < 8_388_607));
+    let (spec, pcm) = WavReader::parse(&std::fs::read(&path).unwrap()).unwrap();
+    assert_eq!(spec.bits_per_sample, 24);
+    assert_eq!(pcm[0].len() as u64, frames);
+    assert!(pcm[0].iter().any(|s| s.abs() > 1000. / 8_388_608.));
+    assert!(pcm.iter().flatten().all(|s| s.abs() < 1.));
     assert!(export::wav(
         c,
         &p,
@@ -350,20 +327,12 @@ fn portable_custom_velocity_round_robins_use_embedded_audio() {
     let mut p = Project::factory(&c);
     let mut bytes = std::io::Cursor::new(Vec::new());
     {
-        let mut w = hound::WavWriter::new(
-            &mut bytes,
-            hound::WavSpec {
-                channels: 1,
-                sample_rate: 44100,
-                bits_per_sample: 16,
-                sample_format: hound::SampleFormat::Int,
-            },
-        )
-        .unwrap();
-        for i in 0..2048 {
-            w.write_sample(if i < 200 { 2000i16 } else { 0 }).unwrap();
-        }
-        w.finalize().unwrap();
+        let mut w = WavWriter::new(&mut bytes, 44100, 1, SampleFormat::Float32).unwrap();
+        let pcm: Vec<f32> = (0..2048)
+            .map(|i| if i < 200 { 2000. / 32768. } else { 0. })
+            .collect();
+        w.write_interleaved(&pcm).unwrap();
+        w.finish().unwrap();
     }
     p.custom[0] = vec![CustomSample {
         velocity: 64,

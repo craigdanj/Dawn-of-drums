@@ -1,23 +1,31 @@
-//! One audio owner. Soniclaw voices, resampling, EQ, compression, room and limiting.
+//! One audio owner: Ichos sample voices, EQ, compression, room and limiting.
 //! Prepared schedules cross bounded SPSC queues; retired schedules are freed by UI.
 use crate::{
-    content::{decode, Content},
+    content::{decode, Content, Sample},
     model::*,
     Result,
 };
 use base64::Engine as _;
-use soniclaw_core::*;
-use soniclaw_dsp::{
-    resample::ResampleQuality, Compressor, CompressorSettings, EqBand, EqShape, ParametricEq,
-    PeakLimiter, Reverb, Sample,
+use ichos::dsp::{Compressor, EqBand, EqShape, Limiter, Reverb};
+use ichos::sampler::{
+    player::{Bank, Region, Sampler},
+    SampleData,
 };
-use soniclaw_sampler::{MultiSampler, SampleBank, Zone};
+use ichos::{Event, EventKind};
 use std::sync::{
     atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
     Arc,
 };
 
+/// The block size offline renders use, and the most frames `process` takes at once.
 pub const BLOCK: usize = 512;
+/// Voices per articulation.
+const VOICES: usize = 16;
+/// Events one articulation can take per block.
+const LANE_EVENTS: usize = 1024;
+/// The limiter's look-ahead.
+const LOOKAHEAD_MS: f32 = 1.0;
+
 #[derive(Clone, Copy)]
 pub struct Trigger {
     pub lane: usize,
@@ -84,14 +92,25 @@ impl Control {
         self.shared.restart.store(true, Ordering::Release);
     }
 }
+
+/// What happens to one articulation at a frame of the block.
+#[derive(Clone, Copy)]
+enum LaneEvent {
+    /// Release the gated voices (hats and cymbals choke).
+    Choke,
+    Hit {
+        key: u8,
+        velocity: u8,
+    },
+}
 struct LaneVoice {
-    sampler: MultiSampler<16>,
-    events: Vec<Event>,
-    pcm: Vec<f32>,
+    sampler: Sampler,
+    events: Vec<(usize, LaneEvent)>,
     channel: usize,
 }
 struct ChannelFx {
-    eq: ParametricEq,
+    /// High-pass, low shelf, mid bell, high shelf; one set per side.
+    eq: [[EqBand; 4]; 2],
     compressor: Compressor,
     gain: f32,
     pan: f32,
@@ -105,13 +124,16 @@ pub struct DrumProcessor {
     triggers: rtrb::Consumer<Trigger>,
     recorded: rtrb::Producer<RecordedHit>,
     pub shared: Arc<Shared>,
-    scratch: Vec<Vec<f32>>,
+    /// Each mixer channel's stereo bus, and each articulation's voices before it.
+    scratch: Vec<[Vec<f32>; 2]>,
+    lane_pcm: [Vec<f32>; 2],
     room: Reverb,
     parallel: Compressor,
-    limiter: PeakLimiter,
-    room_pcm: Vec<f32>,
-    parallel_pcm: Vec<f32>,
-    spec: Option<ProcessSpec>,
+    limiter: Limiter,
+    room_pcm: [Vec<f32>; 2],
+    parallel_pcm: [Vec<f32>; 2],
+    sample_rate: f64,
+    max_block: usize,
     position: u64,
     cycle: u64,
     master_gain: f32,
@@ -133,7 +155,7 @@ impl DrumProcessor {
             let ch = content.channel_index(i);
             let strip = project.channels[ch];
             let mut samples = Vec::new();
-            let mut zones = Vec::new();
+            let mut regions = Vec::new();
             if !project.custom[i].is_empty() {
                 let mut layers = project.custom[i].clone();
                 layers.sort_by_key(|s| s.velocity);
@@ -152,12 +174,8 @@ impl DrumProcessor {
                         item.velocity
                     };
                     let n = samples.len();
-                    samples.push(prepare_sample(&sample, 60, strip)?);
-                    let mut z = Zone::single(n, 60);
-                    z.low_velocity = low;
-                    z.high_velocity = high;
-                    z.round_robin_group = 0;
-                    zones.push(z);
+                    samples.push(prepare_sample(&sample, strip));
+                    regions.push(Region::new(n, 60).velocities(low, high));
                 }
             } else {
                 for (variant, v) in lane.variants.iter().enumerate() {
@@ -165,78 +183,46 @@ impl DrumProcessor {
                     for (high, group) in &v.groups {
                         for source in &content.groups[group] {
                             let n = samples.len();
-                            samples.push(prepare_sample(source, 60 + variant as u8, strip)?);
-                            let mut z = Zone::single(n, 60 + variant as u8);
-                            z.low_velocity = low;
-                            z.high_velocity = *high;
-                            z.round_robin_group = variant as u16;
-                            zones.push(z);
+                            samples.push(prepare_sample(source, strip));
+                            regions.push(
+                                Region::new(n, 60 + variant as u8)
+                                    .velocities(low, *high)
+                                    .round_robin(variant as u16),
+                            );
                         }
                         low = high.saturating_add(1);
                     }
                 }
             }
-            // Hats/cymbals are gated internally so short release events can choke them.
+            // Hats/cymbals are gated so short release events can choke them.
             if (4..=7).contains(&i) || i >= 10 {
-                for z in &mut zones {
-                    z.one_shot = false;
-                }
+                regions = regions.into_iter().map(Region::gated).collect();
             }
-            let bank = Arc::new(SampleBank::new(samples, zones, 256 * 1024 * 1024)?);
-            let mut sampler = MultiSampler::new(bank);
-            sampler.set_quality(ResampleQuality::SincFast);
-            sampler.set_envelope(0., 5.)?;
+            let bank = Bank::new(samples, regions);
+            if bank.bytes() > 256 * 1024 * 1024 {
+                return Err(format!("Articulation {} exceeds 256 MiB", lane.name).into());
+            }
+            let mut sampler = Sampler::new(Arc::new(bank), VOICES);
+            sampler.set_envelope(0., 5.);
             lanes.push(LaneVoice {
                 sampler,
-                events: Vec::with_capacity(1024),
-                pcm: Vec::new(),
+                events: Vec::with_capacity(LANE_EVENTS),
                 channel: ch,
             });
         }
-        let mut channels = Vec::new();
-        for s in &project.channels {
-            let eq = ParametricEq::new(vec![
-                EqBand {
-                    shape: EqShape::HighPass,
-                    frequency: s.hpf,
-                    q: 0.707,
-                    gain_db: 0.,
-                },
-                EqBand {
-                    shape: EqShape::LowShelf,
-                    frequency: 100.,
-                    q: 0.707,
-                    gain_db: s.low,
-                },
-                EqBand {
-                    shape: EqShape::Peak,
-                    frequency: 1500.,
-                    q: 0.8,
-                    gain_db: s.mid,
-                },
-                EqBand {
-                    shape: EqShape::HighShelf,
-                    frequency: 8000.,
-                    q: 0.707,
-                    gain_db: s.high,
-                },
-            ])?;
-            let compressor = Compressor::new(CompressorSettings {
-                threshold_db: s.threshold,
-                ratio: s.ratio,
-                knee_db: 6.,
-                attack_ms: s.attack,
-                release_ms: s.release,
-                makeup_db: s.makeup,
-            })?;
-            let audible = !s.mute && (!project.channels.iter().any(|c| c.solo) || s.solo);
-            channels.push(ChannelFx {
-                eq,
-                compressor,
-                gain: if audible { s.volume } else { 0. },
-                pan: s.pan,
-            });
-        }
+        let channels = project
+            .channels
+            .iter()
+            .map(|s| {
+                let audible = !s.mute && (!project.channels.iter().any(|c| c.solo) || s.solo);
+                ChannelFx {
+                    eq: Default::default(),
+                    compressor: Compressor::new(48_000., 2, 0.),
+                    gain: if audible { s.volume } else { 0. },
+                    pan: s.pan,
+                }
+            })
+            .collect();
         let control = Control {
             shared: shared.clone(),
             schedule: sp,
@@ -244,6 +230,8 @@ impl DrumProcessor {
             triggers: tp,
             recorded: ic,
         };
+        let mut room = Reverb::default();
+        room.set(project.room_decay.clamp(0.1, 15.), 1., 6000., 15., 0.7, 0.3)?;
         let processor = Self {
             lanes,
             channels,
@@ -253,20 +241,15 @@ impl DrumProcessor {
             triggers: tc,
             recorded: ip,
             shared,
-            scratch: vec![vec![]; CHANNELS],
-            room: Reverb::new(project.room_decay, 1.)?,
-            parallel: Compressor::new(CompressorSettings {
-                threshold_db: -28.,
-                ratio: 8.,
-                attack_ms: 8.,
-                release_ms: 120.,
-                makeup_db: 6.,
-                knee_db: 6.,
-            })?,
-            limiter: PeakLimiter::new(-0.5, 80.)?,
-            room_pcm: vec![],
-            parallel_pcm: vec![],
-            spec: None,
+            scratch: vec![[vec![], vec![]]; CHANNELS],
+            lane_pcm: [vec![], vec![]],
+            room,
+            parallel: Compressor::new(48_000., 2, 0.),
+            limiter: Limiter::new(48_000., 2, LOOKAHEAD_MS),
+            room_pcm: [vec![], vec![]],
+            parallel_pcm: [vec![], vec![]],
+            sample_rate: 0.,
+            max_block: 0,
             position: 0,
             cycle: 0,
             master_gain: project.master,
@@ -277,12 +260,92 @@ impl DrumProcessor {
         };
         Ok((processor, control))
     }
+    /// Sets up every voice and effect for `sample_rate`, taking blocks of up
+    /// to `max_block` frames. Allocates: call off the audio thread.
+    pub fn prepare(&mut self, sample_rate: f64, max_block: usize) -> Result<()> {
+        if !(8000. ..=384_000.).contains(&sample_rate) || max_block == 0 || max_block > 8192 {
+            return Err("Unsupported sample rate or block size".into());
+        }
+        self.sample_rate = sample_rate;
+        self.max_block = max_block;
+        for l in &mut self.lanes {
+            l.sampler.prepare(sample_rate);
+        }
+        for (fx, s) in self
+            .channels
+            .iter_mut()
+            .zip(&self.prepared_project.channels)
+        {
+            for side in &mut fx.eq {
+                side[0].set(EqShape::HighPass, s.hpf, 0.707, 0., sample_rate);
+                side[1].set(EqShape::LowShelf, 100., 0.707, s.low, sample_rate);
+                side[2].set(EqShape::Bell, 1500., 0.8, s.mid, sample_rate);
+                side[3].set(EqShape::HighShelf, 8000., 0.707, s.high, sample_rate);
+            }
+            let mut c = Compressor::new(sample_rate, 2, 0.);
+            c.set_threshold_db(s.threshold);
+            c.set_ratio(s.ratio);
+            c.set_knee_db(6.);
+            c.set_attack_ms(s.attack);
+            c.set_release_ms(s.release);
+            c.set_makeup_db(s.makeup);
+            fx.compressor = c;
+        }
+        let block = || [vec![0.; max_block], vec![0.; max_block]];
+        for pcm in &mut self.scratch {
+            *pcm = block();
+        }
+        self.lane_pcm = block();
+        self.room_pcm = block();
+        self.parallel_pcm = block();
+        self.room.prepare(sample_rate, 2);
+        let mut parallel = Compressor::new(sample_rate, 2, 0.);
+        parallel.set_threshold_db(-28.);
+        parallel.set_ratio(8.);
+        parallel.set_knee_db(6.);
+        parallel.set_attack_ms(8.);
+        parallel.set_release_ms(120.);
+        parallel.set_makeup_db(6.);
+        self.parallel = parallel;
+        let mut limiter = Limiter::new(sample_rate, 2, LOOKAHEAD_MS);
+        limiter.set_ceiling_db(-0.5);
+        limiter.set_release_ms(80.);
+        self.limiter = limiter;
+        self.reset();
+        Ok(())
+    }
+    pub fn is_prepared_for(&self, sample_rate: f64, max_block: usize) -> bool {
+        self.sample_rate == sample_rate && self.max_block >= max_block
+    }
+    /// Frames the limiter's look-ahead delays the output by.
+    pub fn latency(&self) -> usize {
+        self.limiter.latency()
+    }
+    pub fn reset(&mut self) {
+        for l in &mut self.lanes {
+            l.sampler.reset();
+        }
+        for c in &mut self.channels {
+            for side in &mut c.eq {
+                for band in side {
+                    band.reset();
+                }
+            }
+            c.compressor.reset();
+        }
+        self.room.reset();
+        self.parallel.reset();
+        self.limiter.reset();
+        self.position = 0;
+        self.cycle = 0;
+        self.shared.position.store(0, Ordering::Relaxed);
+    }
     pub fn sample_voices(&self) -> usize {
         self.lanes.iter().map(|l| l.sampler.active_voices()).sum()
     }
-    fn push(&mut self, lane: usize, event: Event) {
-        if self.lanes[lane].events.len() < 1024 {
-            self.lanes[lane].events.push(event);
+    fn push(&mut self, lane: usize, frame: usize, event: LaneEvent) {
+        if self.lanes[lane].events.len() < LANE_EVENTS {
+            self.lanes[lane].events.push((frame, event));
         } else {
             self.shared.dropped.fetch_add(1, Ordering::Relaxed);
         }
@@ -298,21 +361,10 @@ impl DrumProcessor {
         if lane >= LANES || velocity == 0 || velocity > 127 {
             return;
         }
+        // The closed hat and the pedal choke every hat.
         if lane == 4 || lane == 7 {
             for i in 4..=7 {
-                for key in 60..67 {
-                    self.push(
-                        i,
-                        Event {
-                            frame,
-                            message: MidiMessage::NoteOff {
-                                channel: 9,
-                                note: key,
-                                velocity: 0,
-                            },
-                        },
-                    );
-                }
+                self.push(i, frame, LaneEvent::Choke);
             }
         }
         let v = if self.prepared_project.custom[lane].is_empty() {
@@ -322,21 +374,18 @@ impl DrumProcessor {
         };
         self.push(
             lane,
-            Event {
-                frame,
-                message: MidiMessage::NoteOn {
-                    channel: 9,
-                    note: 60 + v as u8,
-                    velocity,
-                },
+            frame,
+            LaneEvent::Hit {
+                key: 60 + v as u8,
+                velocity,
             },
         );
         if record
             && self.shared.record.load(Ordering::Relaxed)
             && self.shared.running.load(Ordering::Relaxed)
         {
-            let rate = self.spec.unwrap().sample_rate;
-            let step = (self.position + frame as u64) as f64 * self.schedule.bpm / (rate * 15.);
+            let step = (self.position + frame as u64) as f64 * self.schedule.bpm
+                / (self.sample_rate * 15.);
             if self
                 .recorded
                 .push(RecordedHit {
@@ -350,25 +399,25 @@ impl DrumProcessor {
             }
         }
     }
-    fn midi(&mut self, event: Event) {
-        let (channel, note, velocity) = match event.message {
-            MidiMessage::NoteOn {
+    fn on_channel(&self, channel: u8) -> bool {
+        self.schedule.midi_channel == 0 || channel + 1 == self.schedule.midi_channel
+    }
+    fn midi(&mut self, event: &Event, frames: usize) {
+        let frame = (event.time as usize).min(frames.saturating_sub(1));
+        let (channel, note, velocity) = match event.kind {
+            EventKind::NoteOn {
                 channel,
-                note,
-                velocity,
-            } => (channel, note, velocity),
-            MidiMessage::NoteOnId {
-                channel,
-                note,
+                key,
                 velocity,
                 ..
-            } => (channel, note, (velocity.clamp(0., 1.) * 127.).round() as u8),
-            MidiMessage::ControlChange {
+            } => (channel, key, (velocity.clamp(0., 1.) * 127.).round() as u8),
+            EventKind::ControlChange {
                 channel,
-                controller: 4,
+                cc: 4,
                 value,
             } => {
-                if self.schedule.midi_channel == 0 || channel + 1 == self.schedule.midi_channel {
+                if self.on_channel(channel) {
+                    let value = (value.clamp(0., 1.) * 127.).round() as u8;
                     self.pedal = Some(if self.schedule.pedal_closed_high {
                         127 - value
                     } else {
@@ -377,33 +426,21 @@ impl DrumProcessor {
                 }
                 return;
             }
-            MidiMessage::PolyPressure { note, value, .. } if value > 0 => {
-                if let Some(l) = self.schedule.midi.iter().position(|n| *n == note) {
-                    for key in 60..67 {
-                        self.push(
-                            l,
-                            Event {
-                                frame: event.frame,
-                                message: MidiMessage::NoteOff {
-                                    channel: 9,
-                                    note: key,
-                                    velocity: 0,
-                                },
-                            },
-                        );
-                    }
-                }
-                return;
-            }
-            MidiMessage::AllNotesOff => {
+            EventKind::ControlChange { cc: 120 | 123, .. } => {
                 for l in &mut self.lanes {
                     l.sampler.reset();
                 }
                 return;
             }
+            EventKind::PolyPressure { key, pressure, .. } if pressure > 0. => {
+                if let Some(l) = self.schedule.midi.iter().position(|n| *n == key) {
+                    self.push(l, frame, LaneEvent::Choke);
+                }
+                return;
+            }
             _ => return,
         };
-        if self.schedule.midi_channel != 0 && channel + 1 != self.schedule.midi_channel {
+        if velocity == 0 || !self.on_channel(channel) {
             return;
         }
         if let Some(mut lane) = self.schedule.midi.iter().position(|n| *n == note) {
@@ -420,11 +457,11 @@ impl DrumProcessor {
                     }
                 }
             }
-            self.fire(lane, velocity, event.frame, variant, true);
+            self.fire(lane, velocity, frame, variant, true);
         }
     }
     fn scheduled(&mut self, frames: usize) {
-        let rate = self.spec.unwrap().sample_rate;
+        let rate = self.sample_rate;
         let loop_frames = (self.schedule.length * rate * 15. / self.schedule.bpm)
             .round()
             .max(1.) as u64;
@@ -475,74 +512,14 @@ impl DrumProcessor {
             cursor += count;
         }
     }
-}
-fn prepare_sample(source: &Sample, key: u8, strip: Strip) -> Result<Sample> {
-    let mut pcm = source.data().to_vec();
-    if strip.decay < 0.9999 {
-        let frames = source.frames() as f32;
-        let ch = source.channels();
-        for (i, s) in pcm.iter_mut().enumerate() {
-            *s *= (-8. * (1. / strip.decay - 1.) * (i / ch) as f32 / frames).exp();
-        }
-    }
-    Ok(Sample::new(
-        pcm,
-        source.channels(),
-        source.sample_rate() * 2f64.powf(strip.tune as f64 / 12.),
-        key,
-    )?)
-}
-impl AudioProcessor for DrumProcessor {
-    fn prepare(&mut self, s: ProcessSpec) -> std::result::Result<(), Error> {
-        s.validate()?;
-        if s.channels != 2 || s.max_block_frames > 8192 {
-            return Err(Error::InvalidSpec);
-        }
-        for l in &mut self.lanes {
-            l.sampler.prepare(s)?;
-            l.pcm = vec![0.; s.max_block_frames * 2];
-        }
-        for c in &mut self.channels {
-            c.eq.prepare(s)?;
-            c.compressor.prepare(s)?;
-        }
-        for pcm in &mut self.scratch {
-            *pcm = vec![0.; s.max_block_frames * 2];
-        }
-        self.room.prepare(s)?;
-        self.parallel.prepare(s)?;
-        self.limiter.prepare(s)?;
-        self.room_pcm = vec![0.; s.max_block_frames * 2];
-        self.parallel_pcm = vec![0.; s.max_block_frames * 2];
-        self.spec = Some(s);
-        self.reset();
-        Ok(())
-    }
-    fn reset(&mut self) {
-        for l in &mut self.lanes {
-            l.sampler.reset();
-        }
-        for c in &mut self.channels {
-            c.eq.reset();
-            c.compressor.reset();
-        }
-        self.room.reset();
-        self.parallel.reset();
-        self.limiter.reset();
-        self.position = 0;
-        self.cycle = 0;
-        self.shared.position.store(0, Ordering::Relaxed);
-    }
-    fn process(&mut self, b: &mut AudioBuffer<'_>, ctx: &ProcessContext<'_>) {
-        let Some(spec) = self.spec else {
-            b.clear();
-            return;
-        };
-        if b.channels() != 2
-            || b.frames() > spec.max_block_frames
-            || validate_events(ctx.events, b.frames()).is_err()
-        {
-            b.clear();
+    /// Renders one block into `left` and `right` (the same length, at most
+    /// the prepared block size), playing `events` (MIDI from the host,
+    /// sorted by time). Real-time safe.
+    pub fn process(&mut self, left: &mut [f32], right: &mut [f32], events: &[Event]) {
+        let frames = left.len().min(right.len());
+        left.fill(0.);
+        right.fill(0.);
+        if self.sample_rate == 0. || frames > self.max_block {
             return;
         }
         if !self.retired.is_full() {
@@ -566,8 +543,8 @@ impl AudioProcessor for DrumProcessor {
         for l in &mut self.lanes {
             l.events.clear();
         }
-        for e in ctx.events {
-            self.midi(*e);
+        for e in events {
+            self.midi(e, frames);
         }
         for _ in 0..256 {
             match self.triggers.pop() {
@@ -575,114 +552,126 @@ impl AudioProcessor for DrumProcessor {
                 Err(_) => break,
             }
         }
-        let running = self.shared.running.load(Ordering::Acquire);
-        if running {
-            self.scheduled(b.frames());
+        if self.shared.running.load(Ordering::Acquire) {
+            self.scheduled(frames);
         }
-        let samples = b.frames() * 2;
         for pcm in &mut self.scratch {
-            pcm[..samples].fill(0.);
+            pcm[0][..frames].fill(0.);
+            pcm[1][..frames].fill(0.);
         }
+        let [lane_l, lane_r] = &mut self.lane_pcm;
         for l in &mut self.lanes {
-            l.events.sort_unstable_by_key(|e| {
-                (
-                    e.frame,
-                    if matches!(e.message, MidiMessage::NoteOff { .. }) {
-                        0
-                    } else {
-                        1
-                    },
-                )
-            });
-            let context = ProcessContext {
-                events: &l.events,
-                transport: ctx.transport,
-            };
-            l.sampler.process(
-                &mut AudioBuffer::new(&mut l.pcm[..samples], 2).unwrap(),
-                &context,
-            );
-            for (out, x) in self.scratch[l.channel][..samples]
-                .iter_mut()
-                .zip(&l.pcm[..samples])
-            {
+            // chokes first within a frame, so a hit isn't released at once
+            l.events
+                .sort_unstable_by_key(|(f, e)| (*f, matches!(e, LaneEvent::Hit { .. })));
+            lane_l[..frames].fill(0.);
+            lane_r[..frames].fill(0.);
+            let mut cursor = 0;
+            for &(frame, event) in &l.events {
+                if frame > cursor {
+                    l.sampler
+                        .render(&mut lane_l[cursor..frame], &mut lane_r[cursor..frame]);
+                    cursor = frame;
+                }
+                match event {
+                    LaneEvent::Choke => l.sampler.release_all(),
+                    LaneEvent::Hit { key, velocity } => l.sampler.note_on(key, velocity),
+                }
+            }
+            l.sampler
+                .render(&mut lane_l[cursor..frames], &mut lane_r[cursor..frames]);
+            let [bus_l, bus_r] = &mut self.scratch[l.channel];
+            for (out, x) in bus_l[..frames].iter_mut().zip(&lane_l[..frames]) {
+                *out += *x;
+            }
+            for (out, x) in bus_r[..frames].iter_mut().zip(&lane_r[..frames]) {
                 *out += *x;
             }
         }
-        b.clear();
-        self.room_pcm[..samples].fill(0.);
+        self.room_pcm[0][..frames].fill(0.);
+        self.room_pcm[1][..frames].fill(0.);
         let any_solo = self.schedule.channels.iter().any(|s| s.solo);
+        let smoothing = 1. - (-1. / (self.sample_rate as f32 * 0.005)).exp();
         for (i, (fx, pcm)) in self.channels.iter_mut().zip(&mut self.scratch).enumerate() {
             let s = self.schedule.channels[i];
-            let mut buffer = AudioBuffer::new(&mut pcm[..samples], 2).unwrap();
-            fx.eq.process(&mut buffer, ctx);
-            fx.compressor.process(&mut buffer, ctx);
+            let [bus_l, bus_r] = pcm;
+            let (bus_l, bus_r) = (&mut bus_l[..frames], &mut bus_r[..frames]);
+            for (side, bus) in fx.eq.iter_mut().zip([&mut *bus_l, &mut *bus_r]) {
+                for band in side {
+                    band.process_block(bus);
+                }
+            }
+            fx.compressor.process_stereo(bus_l, bus_r);
             let target = if s.mute || (any_solo && !s.solo) {
                 0.
             } else {
                 s.volume
             };
             let mut peak = 0f32;
-            let a = 1. - (-1. / (spec.sample_rate as f32 * 0.005)).exp();
-            for ((input, output), room) in pcm[..samples]
-                .as_chunks::<2>()
-                .0
-                .iter()
-                .zip(b.samples_mut().as_chunks_mut::<2>().0.iter_mut())
-                .zip(self.room_pcm[..samples].as_chunks_mut::<2>().0.iter_mut())
-            {
-                fx.gain += (target - fx.gain) * a;
-                fx.pan += (s.pan - fx.pan) * a;
+            for f in 0..frames {
+                fx.gain += (target - fx.gain) * smoothing;
+                fx.pan += (s.pan - fx.pan) * smoothing;
                 let angle = (fx.pan + 1.) * std::f32::consts::FRAC_PI_4;
                 let g = fx.gain * if s.polarity { -1. } else { 1. };
-                let left = input[0] * angle.cos() * std::f32::consts::SQRT_2 * g;
-                let right = input[1] * angle.sin() * std::f32::consts::SQRT_2 * g;
-                output[0] += left;
-                output[1] += right;
-                room[0] += left * s.room;
-                room[1] += right * s.room;
-                peak = peak.max(left.abs()).max(right.abs());
+                let l = bus_l[f] * angle.cos() * std::f32::consts::SQRT_2 * g;
+                let r = bus_r[f] * angle.sin() * std::f32::consts::SQRT_2 * g;
+                left[f] += l;
+                right[f] += r;
+                self.room_pcm[0][f] += l * s.room;
+                self.room_pcm[1][f] += r * s.room;
+                peak = peak.max(l.abs()).max(r.abs());
             }
             self.shared.peaks[i].store(peak.to_bits(), Ordering::Relaxed);
         }
-        self.parallel_pcm[..samples].copy_from_slice(b.samples());
-        self.parallel.process(
-            &mut AudioBuffer::new(&mut self.parallel_pcm[..samples], 2).unwrap(),
-            ctx,
-        );
-        self.room.process(
-            &mut AudioBuffer::new(&mut self.room_pcm[..samples], 2).unwrap(),
-            ctx,
-        );
-        let smoothing = 1. - (-1. / (spec.sample_rate as f32 * 0.005)).exp();
-        for ((out, parallel), room) in b
-            .samples_mut()
-            .as_chunks_mut::<2>()
-            .0
-            .iter_mut()
-            .zip(self.parallel_pcm[..samples].as_chunks::<2>().0.iter())
-            .zip(self.room_pcm[..samples].as_chunks::<2>().0.iter())
-        {
+        let [par_l, par_r] = &mut self.parallel_pcm;
+        par_l[..frames].copy_from_slice(&left[..frames]);
+        par_r[..frames].copy_from_slice(&right[..frames]);
+        self.parallel
+            .process_stereo(&mut par_l[..frames], &mut par_r[..frames]);
+        let [room_l, room_r] = &mut self.room_pcm;
+        self.room
+            .process(&mut [&mut room_l[..frames], &mut room_r[..frames]]);
+        for f in 0..frames {
             self.master_gain += (self.schedule.master - self.master_gain) * smoothing;
             self.room_return += (self.schedule.room - self.room_return) * smoothing;
             self.parallel_return += (self.schedule.parallel - self.parallel_return) * smoothing;
-            for channel in 0..2 {
-                out[channel] = (out[channel]
-                    + parallel[channel] * self.parallel_return
-                    + room[channel] * self.room_return)
-                    * self.master_gain;
-            }
+            left[f] = (left[f] + par_l[f] * self.parallel_return + room_l[f] * self.room_return)
+                * self.master_gain;
+            right[f] = (right[f] + par_r[f] * self.parallel_return + room_r[f] * self.room_return)
+                * self.master_gain;
         }
-        self.limiter.process(b, ctx);
-        let peak = b.samples().iter().fold(0f32, |a, x| a.max(x.abs()));
+        self.limiter
+            .process_stereo(&mut left[..frames], &mut right[..frames]);
+        let peak = left[..frames]
+            .iter()
+            .chain(&right[..frames])
+            .fold(0f32, |a, x| a.max(x.abs()));
         self.shared.peak.store(peak.to_bits(), Ordering::Relaxed);
         self.shared
             .voices
             .store(self.sample_voices() as u64, Ordering::Relaxed);
         self.shared.position.store(
-            (self.position as f64 * self.schedule.bpm / (spec.sample_rate * 15.)).to_bits(),
+            (self.position as f64 * self.schedule.bpm / (self.sample_rate * 15.)).to_bits(),
             Ordering::Relaxed,
         );
         self.shared.cycle.store(self.cycle, Ordering::Relaxed);
     }
+}
+/// The recording with the strip's decay shortening applied, tuned by
+/// playing it as if recorded at a shifted rate.
+fn prepare_sample(source: &Sample, strip: Strip) -> SampleData {
+    let frames = source.frames();
+    let mut channels = source.channels.clone();
+    if strip.decay < 0.9999 {
+        let k = -8. * (1. / strip.decay - 1.) / frames.max(1) as f32;
+        for c in &mut channels {
+            for (i, s) in c.iter_mut().enumerate() {
+                *s *= (k * i as f32).exp();
+            }
+        }
+    }
+    SampleData::new(
+        &channels,
+        source.sample_rate * 2f64.powf(strip.tune as f64 / 12.),
+    )
 }

@@ -1,9 +1,4 @@
-use crate::{
-    content::Content,
-    engine::{Control, DrumProcessor},
-    model::*,
-    Result,
-};
+use crate::{content::Content, engine::Control, model::*, Result};
 use base64::Engine as _;
 use crug::{
     paint::{alpha, glow_line, mix, shade},
@@ -15,7 +10,6 @@ use eframe::egui::{
     self, Align, Align2, Color32, FontId, Layout, Margin, Pos2, Rect, RichText, Sense, Stroke,
     StrokeKind, UiBuilder, Vec2,
 };
-use soniclaw_device::{event_channel, OutputHost, Telemetry};
 use std::{
     path::PathBuf,
     sync::{
@@ -143,11 +137,9 @@ const MIX_NAMES: [&str; 6] = [
 ];
 type DragState = (f64, usize, Vec<(usize, f64, String)>);
 type ImportResult = std::result::Result<(usize, Vec<CustomSample>), String>;
-type SoundResult = std::result::Result<(DrumProcessor, Control), String>;
+/// The kit playing, once one has been built and installed.
 struct Audio {
-    host: OutputHost,
     control: Control,
-    _midi: Option<soniclaw_midi::native::Connection>,
 }
 struct ExportJob {
     rx: mpsc::Receiver<std::result::Result<String, String>>,
@@ -159,7 +151,8 @@ pub struct IronRoom {
     content: Arc<Content>,
     project: Project,
     audio: Option<Audio>,
-    sound: Option<mpsc::Receiver<SoundResult>>,
+    /// The device, MIDI input and kit builder.
+    studio: crate::audio::Audio,
     sound_dirty: bool,
     schedule_dirty: bool,
     device: Option<usize>,
@@ -236,13 +229,13 @@ impl IronRoom {
             content,
             project,
             audio: None,
-            sound: None,
+            studio: crate::audio::Audio::new(),
             sound_dirty: false,
             schedule_dirty: false,
             device: None,
             midi: None,
-            devices: OutputHost::devices().unwrap_or_default(),
-            ports: soniclaw_midi::native::input_ports().unwrap_or_default(),
+            devices: crate::audio::Audio::devices(),
+            ports: crate::audio::Audio::midi_inputs(),
             tab: 0,
             query: String::new(),
             family: "All styles".into(),
@@ -300,7 +293,7 @@ impl IronRoom {
         self.changed();
     }
     fn prepare_sound(&mut self) {
-        if self.sound.is_some() {
+        if self.studio.is_building() {
             return;
         }
         self.playing_after_prepare = self
@@ -308,59 +301,39 @@ impl IronRoom {
             .as_ref()
             .is_some_and(|a| a.control.shared.running.load(Ordering::Relaxed));
         self.sound_dirty = false;
-        let content = self.content.clone();
-        let project = self.project.clone();
-        let (tx, rx) = mpsc::channel();
-        std::thread::spawn(move || {
-            let _ = tx.send(DrumProcessor::new(content, &project).map_err(|e| e.to_string()));
-        });
-        self.sound = Some(rx);
+        if !self.studio.is_live() {
+            let device = self.device.and_then(|i| self.devices.get(i)).cloned();
+            if let Err(error) = self.studio.start(device.as_deref()) {
+                self.status =
+                    format!("Audio unavailable: {error}. Edit and export remain available.");
+                return;
+            }
+            let port = self.midi.and_then(|i| self.ports.get(i)).cloned();
+            if let Err(error) = self.studio.connect_midi(port.as_deref()) {
+                self.status = format!("MIDI input unavailable: {error}");
+            }
+        }
+        self.studio
+            .rebuild(self.content.clone(), self.project.clone());
         self.status = "Preparing sample voices and mixer…".into();
     }
     fn accept_sound(&mut self) {
-        let result = self.sound.as_ref().and_then(|rx| rx.try_recv().ok());
-        if let Some(result) = result {
-            self.sound = None;
-            match result.and_then(|(processor, control)| {
-                // Keep the old audio owner alive until replacement construction succeeds.
-                self.audio = None;
-                let telemetry = Arc::new(Telemetry::default());
-                let (mut sender, receiver) = event_channel(512, telemetry.clone());
-                let midi = self
-                    .midi
-                    .map(|port| {
-                        soniclaw_midi::native::connect_input(port, move |message| {
-                            sender.send_timed(message);
-                        })
-                    })
-                    .transpose()
-                    .map_err(|e| e.to_string())?;
-                let mut engine = soniclaw_engine::Engine::default();
-                engine.push(processor);
-                let host = OutputHost::start(engine, self.device, 512, vec![receiver], telemetry)
-                    .map_err(|e| e.to_string())?;
-                Ok(Audio {
-                    host,
-                    control,
-                    _midi: midi,
-                })
-            }) {
-                Ok(audio) => {
+        match self.studio.poll() {
+            Some(Ok(())) => {
+                if let Some(control) = self.studio.control.take() {
                     if self.playing_after_prepare {
-                        audio.control.play();
+                        control.play();
                     }
-                    self.status = format!(
-                        "{} · {} Hz",
-                        audio.host.device_name, audio.host.spec.sample_rate
-                    );
-                    self.audio = Some(audio);
+                    self.audio = Some(Audio { control });
+                    self.status = self.studio.describe();
                     self.schedule_dirty = true;
                 }
-                Err(error) => {
-                    self.status =
-                        format!("Audio unavailable: {error}. Edit and export remain available.")
-                }
             }
+            Some(Err(error)) => {
+                self.status =
+                    format!("Audio unavailable: {error}. Edit and export remain available.")
+            }
+            None => {}
         }
     }
     fn tick(&mut self) {
@@ -2516,18 +2489,19 @@ impl IronRoom {
                     });
                 ui.horizontal(|ui| {
                     if ui.add(PillButton::new("REFRESH DEVICES")).clicked() {
-                        self.devices = OutputHost::devices().unwrap_or_default();
-                        self.ports = soniclaw_midi::native::input_ports().unwrap_or_default();
+                        self.devices = crate::audio::Audio::devices();
+                        self.ports = crate::audio::Audio::midi_inputs();
                     }
                     if ui
                         .add(PillButton::new("CONNECT / RESTART AUDIO").accent(Accent::GREEN))
                         .clicked()
                     {
                         self.no_audio = false;
+                        self.studio.stop();
                         self.prepare_sound();
                     }
                 });
-                ui.small("The device's default sample rate is negotiated by Soniclaw. Internal blocks are bounded to 512 frames.");
+                ui.small("Iron Room plays at the device's default sample rate, through Ichos.");
                 ui.separator();
                 ui.horizontal(|ui| {
                     let mut channel = f32::from(self.project.midi_channel);
@@ -2823,7 +2797,7 @@ impl eframe::App for IronRoom {
         }
         if let Some(path) = &self.ui_smoke {
             if self.smoke_frames == 120 {
-                let receipt = serde_json::json!({"frames":self.smoke_frames,"tab":"drum editor","grooves":self.content.library.grooves.len(),"samples":self.content.sample_count,"pattern_hits":self.project.pattern().events.len(),"project_valid":self.project.validate(&self.content).is_ok(),"backend":"eframe native glow","audio_connected":self.audio.is_some(),"audio_peak":self.audio.as_ref().map(|a|a.host.telemetry.take_peak()),"stream_errors":self.audio.as_ref().map(|a|a.host.telemetry.stream_errors.load(Ordering::Relaxed)),"process_errors":self.audio.as_ref().map(|a|a.host.telemetry.process_errors.load(Ordering::Relaxed))});
+                let receipt = serde_json::json!({"frames":self.smoke_frames,"tab":"drum editor","grooves":self.content.library.grooves.len(),"samples":self.content.sample_count,"pattern_hits":self.project.pattern().events.len(),"project_valid":self.project.validate(&self.content).is_ok(),"backend":"eframe native glow","audio_connected":self.audio.is_some(),"audio":self.studio.describe(),"audio_peak":self.audio.as_ref().map(|a|f32::from_bits(a.control.shared.peak.load(Ordering::Relaxed)))});
                 let _ = std::fs::write(path, receipt.to_string());
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }

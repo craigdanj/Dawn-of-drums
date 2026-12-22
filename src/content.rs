@@ -1,6 +1,5 @@
 use crate::Result;
 use serde::Deserialize;
-use soniclaw_dsp::Sample;
 use std::{
     collections::BTreeMap,
     io::Cursor,
@@ -54,6 +53,22 @@ pub struct Library {
     pub grooves: Vec<Groove>,
 }
 
+/// A decoded recording: one `Vec` per channel (mono or stereo).
+#[derive(Clone, Debug)]
+pub struct Sample {
+    pub channels: Vec<Vec<f32>>,
+    pub sample_rate: f64,
+}
+impl Sample {
+    pub fn frames(&self) -> usize {
+        self.channels.first().map_or(0, Vec::len)
+    }
+    /// Memory the decoded audio takes.
+    pub fn bytes(&self) -> usize {
+        self.channels.iter().map(|c| c.len() * 4).sum()
+    }
+}
+
 pub struct Content {
     pub root: PathBuf,
     pub library: Library,
@@ -82,7 +97,7 @@ impl Content {
                 }
                 let bytes = std::fs::read(path)?;
                 let sample = decode(&bytes)?;
-                pcm_bytes += sample.data().len() * 4;
+                pcm_bytes += sample.bytes();
                 if pcm_bytes > 512 * 1024 * 1024 {
                     return Err("Factory PCM budget exceeded".into());
                 }
@@ -172,7 +187,14 @@ pub fn decode(bytes: &[u8]) -> Result<Sample> {
         }
     }
     let s = spec.ok_or("No decoded audio")?;
-    Ok(Sample::new(pcm, s.channels.count(), s.rate as f64, 60)?)
+    let count = s.channels.count();
+    let channels = (0..count)
+        .map(|c| pcm.iter().skip(c).step_by(count).copied().collect())
+        .collect();
+    Ok(Sample {
+        channels,
+        sample_rate: f64::from(s.rate),
+    })
 }
 
 pub fn find_assets(explicit: Option<PathBuf>) -> Result<PathBuf> {
