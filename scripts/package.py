@@ -52,8 +52,4 @@ else:
     for file in ['README.md', 'LICENSE']:
         shutil.copy2(root / file, dest / file)
     shutil.copy2(root / 'docs' / 'THIRD_PARTY.md', dest / 'THIRD_PARTY.md')
-    licence_dir = dest / 'licences'
-licence_dir.mkdir()
-for name in ['LICENSE-MIT', 'LICENSE-APACHE']:
-    shutil.copy2(root / 'vendor' / 'soniclaw' / name, licence_dir / ('SONICLAW-' + name))
 print(dest)

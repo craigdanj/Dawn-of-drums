@@ -7,7 +7,6 @@ license = "MIT"
 description = "Iron Room acoustic drum studio, built on Ichos"
 
 [workspace]
-exclude = ["vendor/soniclaw"]
 
 [features]
 default = ["desktop"]
