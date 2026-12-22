@@ -10,7 +10,7 @@ description = "Iron Room acoustic drum studio, built on Ichos"
 
 [features]
 default = ["desktop"]
-desktop = ["dep:eframe", "dep:crug", "dep:image", "dep:rfd", "ichos/standalone"]
+desktop = ["dep:eframe", "dep:crug", "dep:image", "dep:rfd", "ichos/standalone", "ichos/vello"]
 
 [dependencies]
 ichos = { path = "../Ichos/crates/ichos", default-features = false, features = ["io", "sampler"] }

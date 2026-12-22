@@ -90,23 +90,9 @@ fn run() -> Result<()> {
     {
         let no_audio = args.iter().any(|a| a == "--no-audio");
         let smoke = value("--ui-smoke")?.map(PathBuf::from);
-        let options = eframe::NativeOptions {
-            viewport: eframe::egui::ViewportBuilder::default()
-                .with_inner_size([1420., 940.])
-                .with_min_inner_size([1100., 780.]),
-            ..Default::default()
-        };
-        eframe::run_native(
-            "Iron Room · Soniclaw",
-            options,
-            Box::new(move |cc| {
-                Ok(Box::new(iron_room_soniclaw::app::IronRoom::new(
-                    cc, content, project, no_audio, smoke,
-                )))
-            }),
-        )
-        .map_err(|e| e.to_string())?;
-        Ok(())
+        iron_room_soniclaw::ui::run(iron_room_soniclaw::ui::IronRoom::new(
+            content, project, no_audio, smoke,
+        ))
     }
     #[cfg(not(feature = "desktop"))]
     {
