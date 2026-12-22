@@ -527,7 +527,7 @@ impl IronRoom {
     fn save(&mut self, save_as: bool) {
         let path = if save_as || self.project_path.is_none() {
             rfd::FileDialog::new()
-                .add_filter("Iron Room Soniclaw project", &["ironroom-s"])
+                .add_filter("Iron Room project", &["ironroom-s"])
                 .set_file_name("session.ironroom-s")
                 .save_file()
         } else {
@@ -547,7 +547,7 @@ impl IronRoom {
     fn open(&mut self, path: Option<PathBuf>) {
         let path = path.or_else(|| {
             rfd::FileDialog::new()
-                .add_filter("Iron Room Soniclaw project", &["ironroom-s"])
+                .add_filter("Iron Room project", &["ironroom-s"])
                 .pick_file()
         });
         if let Some(path) = path {
