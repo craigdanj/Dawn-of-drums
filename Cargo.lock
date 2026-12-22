@@ -963,14 +963,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
-name = "crug"
-version = "0.1.0"
-dependencies = [
- "egui",
- "png",
-]
-
-[[package]]
 name = "crunchy"
 version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1107,7 +1099,6 @@ dependencies = [
  "egui-winit",
  "egui_glow",
  "egui_system_font_provider",
- "glow",
  "glutin",
  "glutin-winit",
  "image",
@@ -2244,10 +2235,7 @@ version = "0.1.0"
 dependencies = [
  "allocation-counter",
  "base64 0.22.1",
- "crug",
- "eframe",
  "ichos",
- "image",
  "rfd",
  "rtrb 0.3.5",
  "serde",

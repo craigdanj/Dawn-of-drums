@@ -10,14 +10,10 @@ description = "Iron Room acoustic drum studio, built on Ichos"
 
 [features]
 default = ["desktop"]
-desktop = ["dep:eframe", "dep:crug", "dep:image", "dep:rfd", "ichos/standalone", "ichos/vello"]
+desktop = ["dep:rfd", "ichos/standalone", "ichos/vello"]
 
 [dependencies]
 ichos = { path = "../Ichos/crates/ichos", default-features = false, features = ["io", "sampler"] }
-eframe = { version = "0.38", default-features = false, features = ["accesskit", "glow", "x11", "default_fonts"], optional = true }
-crug = { path = "../crug", optional = true }
-# Already in the tree via eframe; decodes the kit picture.
-image = { version = "0.25", default-features = false, features = ["png"], optional = true }
 rfd = { version = "=0.15.4", default-features = false, features = ["xdg-portal", "async-std"], optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

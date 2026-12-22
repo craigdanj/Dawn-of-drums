@@ -1,4 +1,4 @@
-//! The Iron Room window, drawn with Vello through ichos-vello: crug's
+//! The Iron Room window, drawn with Vello through ichos-vello: the
 //! skeuomorphic look on a graphite palette with Iron Room's copper accent.
 //! Text fields, the device settings window and keyboard shortcuts use the
 //! egui overlay that ichos-vello draws over the scene.
