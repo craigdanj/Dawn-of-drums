@@ -45,6 +45,36 @@ pub struct Groove {
     pub feel: String,
     #[serde(default)]
     pub bpm: Option<f64>,
+    /// The style it belongs to, such as Hard Rock or Bebop.
+    #[serde(default)]
+    pub style: String,
+    /// Groove, Fill, Intro or Ending.
+    #[serde(default)]
+    pub kind: String,
+    /// The song section it suits: Verse, Chorus, Ghost notes, Fill, ...
+    #[serde(default)]
+    pub section: String,
+}
+
+/// A ready-made song: library grooves played in order at one tempo.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Song {
+    pub name: String,
+    pub genre: String,
+    pub style: String,
+    pub bpm: f64,
+    pub sections: Vec<Section>,
+}
+/// One part of a [`Song`]: a library groove, played `repeats` times.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Section {
+    pub label: String,
+    pub groove: String,
+    pub repeats: u32,
+}
+#[derive(Deserialize)]
+struct SongBook {
+    songs: Vec<Song>,
 }
 #[derive(Clone, Debug, Deserialize)]
 pub struct Library {
@@ -72,16 +102,45 @@ impl Sample {
 pub struct Content {
     pub root: PathBuf,
     pub library: Library,
+    /// The ready-made songs (`songs.json`), in browser order.
+    pub songs: Vec<Song>,
     pub groups: BTreeMap<String, Vec<Sample>>,
     pub sample_count: usize,
     pub pcm_bytes: usize,
 }
+/// Reads `songs.json`, if there is one, and checks every song against the
+/// library: known grooves, a sane tempo and a size a project can hold.
+fn load_songs(root: &Path, library: &Library) -> Result<Vec<Song>> {
+    let path = root.join("songs.json");
+    if !path.is_file() {
+        return Ok(Vec::new());
+    }
+    let book: SongBook = serde_json::from_slice(&std::fs::read(path)?)?;
+    for song in &book.songs {
+        let mut grooves: Vec<&str> = song.sections.iter().map(|s| s.groove.as_str()).collect();
+        grooves.sort_unstable();
+        grooves.dedup();
+        let known = song.sections.iter().all(|s| {
+            (1..=64).contains(&s.repeats) && library.grooves.iter().any(|g| g.id == s.groove)
+        });
+        if !known
+            || !(30. ..=300.).contains(&song.bpm)
+            || !(1..=128).contains(&song.sections.len())
+            || grooves.len() > 128
+        {
+            return Err(format!("Invalid song {}", song.name).into());
+        }
+    }
+    Ok(book.songs)
+}
+
 impl Content {
     pub fn load(root: &Path) -> Result<Arc<Self>> {
         let library: Library = serde_json::from_slice(&std::fs::read(root.join("library.json"))?)?;
         if library.lanes.len() != 17 || library.channels.len() != 11 || library.grooves.is_empty() {
             return Err("Invalid Dawn of Drums factory library".into());
         }
+        let songs = load_songs(root, &library)?;
         let manifest: BTreeMap<String, Vec<String>> =
             serde_json::from_slice(&std::fs::read(root.join("samples.json"))?)?;
         let mut groups = BTreeMap::new();
@@ -121,10 +180,27 @@ impl Content {
         Ok(Arc::new(Self {
             root: root.to_owned(),
             library,
+            songs,
             groups,
             sample_count: count,
             pcm_bytes,
         }))
+    }
+    /// The library groove with this id.
+    pub fn groove(&self, id: &str) -> Option<&Groove> {
+        self.library.grooves.iter().find(|g| g.id == id)
+    }
+    /// How long `song` plays, in seconds.
+    pub fn song_seconds(&self, song: &Song) -> f64 {
+        let steps: f64 = song
+            .sections
+            .iter()
+            .filter_map(|s| {
+                let g = self.groove(&s.groove)?;
+                Some(crate::model::Pattern::from_groove(g).length() * f64::from(s.repeats))
+            })
+            .sum();
+        steps * 15. / song.bpm
     }
     pub fn lane_index(&self, id: &str) -> Option<usize> {
         self.library.lanes.iter().position(|l| l.id == id)

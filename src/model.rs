@@ -1,5 +1,5 @@
 use crate::{
-    content::{Content, Groove},
+    content::{Content, Groove, Song},
     Result,
 };
 use serde::{Deserialize, Serialize};
@@ -308,6 +308,45 @@ impl Project {
         let p: Self = serde_json::from_slice(&std::fs::read(path)?)?;
         p.validate(content)?;
         Ok(p)
+    }
+    /// Replaces the patterns and the song with a ready-made song: one
+    /// pattern per distinct groove, named after the section it first plays,
+    /// arranged in order at the song's tempo, in song mode. The kit, mix and
+    /// MIDI settings stay as they are.
+    pub fn load_song(&mut self, song: &Song, content: &Content) {
+        let mut ids: Vec<&str> = Vec::new();
+        let mut patterns = Vec::new();
+        let mut clips = Vec::new();
+        for section in &song.sections {
+            let pattern = match ids.iter().position(|id| *id == section.groove) {
+                Some(i) => i,
+                None => {
+                    let Some(groove) = content.groove(&section.groove) else {
+                        continue;
+                    };
+                    let mut p = Pattern::from_groove(groove);
+                    p.name = section.label.clone();
+                    patterns.push(p);
+                    ids.push(&section.groove);
+                    patterns.len() - 1
+                }
+            };
+            clips.push(Clip {
+                pattern,
+                repeats: section.repeats,
+            });
+        }
+        if patterns.is_empty() {
+            return;
+        }
+        self.patterns = patterns;
+        self.song = clips;
+        self.selected = 0;
+        self.title = song.name.clone();
+        self.bpm = song.bpm;
+        self.swing = 0.;
+        self.song_mode = true;
+        self.looping = false;
     }
     pub fn kit(&mut self, index: usize) {
         self.variants.fill(0);
