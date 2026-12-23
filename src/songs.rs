@@ -177,13 +177,13 @@ fn stray(name: &str, bar: usize, lane: &str, cell: usize, salt: u8) -> f64 {
     (h >> 32) as f64 / f64::from(u32::MAX) * 2. - 1.
 }
 
-/// Golden Hour: soft floor-tom and cross-stick opening, verses that breathe,
+/// Hold Your Breath: soft floor-tom and cross-stick opening, verses that breathe,
 /// a tom pre-chorus that stops dead, and choruses that push the crash onto
 /// the "and" of four.
 #[rustfmt::skip]
 fn pop() -> Song {
     let feel = Feel { kick: 0., snare: 5., cymbals: 0., swing: 4., loose: 3. };
-    let mut w = Writer::new("Golden Hour", "Pop", "Pop", 104., feel);
+    let mut w = Writer::new("Hold Your Breath", "Pop", "Pop", 104., feel);
 
     // Intro: a heartbeat on kick and floor tom, the hats fading in.
     let i1: Bar = &[(K, "6---|---4|--5-|----"), (T2, "----|--3-|----|--34"), (F, "----|4---|----|4---")];
@@ -249,12 +249,12 @@ fn pop() -> Song {
     w.song
 }
 
-/// Iron Sunrise: a 3-3-2 floor-tom call, a riff that stops and answers
+/// Kick the Door In: a 3-3-2 floor-tom call, a riff that stops and answers
 /// itself, crash-ridden choruses, a heavy half-time bridge.
 #[rustfmt::skip]
 fn rock() -> Song {
     let feel = Feel { kick: 0., snare: 3., cymbals: -2., swing: 0., loose: 3. };
-    let mut w = Writer::new("Iron Sunrise", "Rock", "Hard Rock", 132., feel);
+    let mut w = Writer::new("Kick the Door In", "Rock", "Hard Rock", 132., feel);
 
     let i1: Bar = &[(T2, "8--6|--7-|8--6|--7-"), (K, "8---|----|8---|----")];
     let i2: Bar = &[(T2, "8--6|--7-|8-66|--7-"), (T1, "----|----|----|6---"), (K, "8---|----|8---|----")];
@@ -320,13 +320,13 @@ fn rock() -> Song {
     w.song
 }
 
-/// Seven Suns: 7/8 verses counted 2+2+3 with a linear answer bar, a
+/// Orbit in Seven: 7/8 verses counted 2+2+3 with a linear answer bar, a
 /// half-time 4/4 chorus, a melodic 5/4 bridge, china hits in threes, and a
 /// solo where the ride plays threes across the bar.
 #[rustfmt::skip]
 fn progressive() -> Song {
     let feel = Feel { kick: 0., snare: 2., cymbals: -1., swing: 0., loose: 2. };
-    let mut w = Writer::new("Seven Suns", "Progressive", "Progressive 7/8", 138., feel);
+    let mut w = Writer::new("Orbit in Seven", "Progressive", "Progressive 7/8", 138., feel);
 
     let i1: Bar = &[(T2, "7-4-|6-4-|6-4-5-"), (K, "8---|----|7-----")];
     let i2: Bar = &[(T2, "7-4-|--4-|6-4---"), (T1, "----|6---|----6-"), (K, "8---|--6-|7-----")];
@@ -383,12 +383,12 @@ fn progressive() -> Song {
     w.song
 }
 
-/// Sunup Strut: lightly swung 16ths, whispered ghost notes, backbeats that
+/// Late for Dinner: lightly swung 16ths, whispered ghost notes, backbeats that
 /// slip off the beat every other bar, and a break built on displacement.
 #[rustfmt::skip]
 fn funk() -> Song {
     let feel = Feel { kick: 0., snare: 6., cymbals: 0., swing: 11., loose: 3. };
-    let mut w = Writer::new("Sunup Strut", "Funk", "Funk", 98., feel);
+    let mut w = Writer::new("Late for Dinner", "Funk", "Funk", 98., feel);
 
     let i1: Bar = &[(H, "6343|5343|6343|5343"), (K, "8--7|----|--8-|----")];
     let a: Bar = &[(H, "6343|5343|6343|5343"), (S, "----|9--2|-2--|9--2"), (K, "8--7|----|--8-|-7--")];
@@ -434,14 +434,14 @@ fn funk() -> Song {
     w.song
 }
 
-/// Blue Hour Swing: a 32-bar AABA tune. The ride phrase itself keeps
+/// Quarter Past Midnight: a 32-bar AABA tune. The ride phrase itself keeps
 /// changing, the bass drum is feathered, snare and kick comp in
 /// conversation, the band figure returns in bar 4 of every A, and the
 /// traded fours develop a motif.
 #[rustfmt::skip]
 fn jazz() -> Song {
     let feel = Feel { kick: 3., snare: 6., cymbals: -3., swing: 0., loose: 5. };
-    let mut w = Writer::new("Blue Hour Swing", "Jazz", "Jazz Swing", 168., feel);
+    let mut w = Writer::new("Quarter Past Midnight", "Jazz", "Jazz Swing", 168., feel);
 
     let t1: Bar = &[(R, "4--|4-3|4--|4-3"), (F, "---|4--|---|4--"), (K, "1--|1--|1--|1--")];
     let t2: Bar = &[(R, "4--|4--|4-3|4--"), (F, "---|4--|---|4--"), (K, "1--|1--|1--|1--"), (S, "---|--3|---|---")];
@@ -496,13 +496,13 @@ fn jazz() -> Song {
     w.song
 }
 
-/// Rooster Shuffle: a laid-back 12-bar shuffle. The kick walks into the IV
+/// Mud on My Boots: a laid-back 12-bar shuffle. The kick walks into the IV
 /// and V, the second solo digs into a double shuffle, and the stop-time
 /// chorus answers its own hits.
 #[rustfmt::skip]
 fn blues() -> Song {
     let feel = Feel { kick: 2., snare: 10., cymbals: 0., swing: 0., loose: 4. };
-    let mut w = Writer::new("Rooster Shuffle", "Blues", "Blues Shuffle", 116., feel);
+    let mut w = Writer::new("Mud on My Boots", "Blues", "Blues Shuffle", 116., feel);
 
     let top: Bar = &[(C1, "8--|---|---|---"), (H, "--3|5-3|6-3|5-3"), (S, "---|9--|---|9--"), (K, "8--|---|7-5|---")];
     let a: Bar = &[(H, "6-3|5-3|6-3|5-3"), (S, "---|9--|---|9--"), (K, "8--|---|7-5|---")];

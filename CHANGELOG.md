@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Renamed the six songs to suit their beats: Hold Your Breath, Kick the Door In, Orbit in Seven, Late for Dinner, Quarter Past Midnight and Mud on My Boots.
 - Fixed swing, shuffle and triplet grooves in the library playing almost straight: their swung hits now sit on the triplet.
 - Clicking the logo in the header opens an About box: the logo large, the name, and the version, author and year.
 - The macOS app icon is now the drum logo on a dark rounded square, so the Dock shows it without a grey tile.
