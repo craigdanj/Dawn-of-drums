@@ -422,3 +422,38 @@ fn portable_custom_velocity_round_robins_use_embedded_audio() {
     let a = render(c, &p, 3000, &[512]);
     assert!(a.iter().any(|x| x.abs() > 0.001));
 }
+
+#[test]
+fn swing_and_shuffle_grooves_play_on_the_triplet() {
+    let c = factory();
+    // Library grooves keep their feel in the hit positions: `offset` is a
+    // timing nudge in milliseconds, so a step fraction there would be lost.
+    for g in &c.library.grooves {
+        assert!(
+            g.events.iter().all(|h| h.offset == 0.),
+            "{} has offsets",
+            g.id
+        );
+    }
+    let shuffle = c
+        .library
+        .grooves
+        .iter()
+        .find(|g| g.feel == "Shuffle" && g.kind == "Groove")
+        .unwrap();
+    let mut p = Project::factory(&c);
+    p.patterns[0] = Pattern::from_groove(shuffle);
+    p.selected = 0;
+    p.song_mode = false;
+    p.humanize = 0.;
+    let s = Schedule::build(&p, &c).unwrap();
+    // The swung eighth falls on the third triplet of the beat (8/3 of a
+    // 16th-note beat of 4 steps), not on the straight "a" at step 3.
+    let swung = s
+        .hits
+        .iter()
+        .filter(|h| ((h.step % 4.) - 8. / 3.).abs() < 1e-6)
+        .count();
+    assert!(swung > 0, "{} plays straight", shuffle.name);
+    assert!(!s.hits.iter().any(|h| (h.step % 4. - 3.).abs() < 1e-6));
+}
