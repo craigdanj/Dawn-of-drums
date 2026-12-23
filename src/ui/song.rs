@@ -101,6 +101,7 @@ impl IronRoom {
             }
             let mut x = row.right() - 14. - 26.;
             if IconButton::new(Icon::Close)
+                .tooltip("Remove this clip from the song")
                 .ghost()
                 .diameter(26.)
                 .accent(Accent::RED)
@@ -112,6 +113,7 @@ impl IronRoom {
             x -= 32.;
             if i + 1 < count
                 && IconButton::new(Icon::ChevronDown)
+                    .tooltip("Move later in the song")
                     .ghost()
                     .diameter(26.)
                     .show(ui, Pos2::new(x, cy - 13.))
@@ -122,6 +124,7 @@ impl IronRoom {
             x -= 32.;
             if i > 0
                 && IconButton::new(Icon::ChevronUp)
+                    .tooltip("Move earlier in the song")
                     .ghost()
                     .diameter(26.)
                     .show(ui, Pos2::new(x, cy - 13.))
@@ -129,7 +132,8 @@ impl IronRoom {
             {
                 action = Some((i, 0));
             }
-            let edit = PillButton::new("EDIT");
+            let edit =
+                PillButton::new("EDIT").tooltip("Edit this clip's pattern in the drum editor");
             let w = edit.measure(ui).x;
             if edit.show(ui, Pos2::new(x - 10. - w, cy - 15.)).clicked {
                 self.project.selected = clip.pattern;

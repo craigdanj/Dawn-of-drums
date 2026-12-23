@@ -100,6 +100,7 @@ impl IronRoom {
         sound |= Knob::value(&mut s.room, 0.0..=1.0)
             .diameter(26.)
             .label("ROOM")
+            .tooltip("How much of this channel goes to the room's reverb")
             .accent(Accent::VIOLET)
             .formatter(percent)
             .show_labelled(ui, knob(body.left()))
@@ -109,6 +110,7 @@ impl IronRoom {
             .bipolar()
             .arc(true)
             .label("PAN")
+            .tooltip("Pan: where this channel sits between left and right")
             .accent(color)
             .default_value(0.)
             .formatter(pan_text)
@@ -118,16 +120,21 @@ impl IronRoom {
         let chip = Vec2::new(26., 22.);
         let x0 = body.center().x - (26. * 2. + 24. + 8.) / 2.;
         changed |= ToggleChip::new(&mut s.mute, "M")
+            .tooltip("Mute this channel")
             .accent(ORANGE)
             .size(chip)
             .show(ui, Pos2::new(x0, chips))
             .changed;
         changed |= ToggleChip::new(&mut s.solo, "S")
+            .tooltip("Solo: hear only the soloed channels")
             .accent(YELLOW)
             .size(chip)
             .show(ui, Pos2::new(x0 + 30., chips))
             .changed;
         sound |= IconButton::toggle(&mut s.polarity, Icon::Phase)
+            .tooltip(
+                "Flip this channel's polarity, to fix a thin sound between close and room mics",
+            )
             .diameter(24.)
             .accent(TEAL)
             .show(ui, Pos2::new(x0 + 60., chips - 1.))
@@ -148,9 +155,14 @@ impl IronRoom {
             s.volume = from_db(db).min(1.5);
             changed = true;
         }
+        ui.tooltip(fader, "Channel level, with its meter");
         let plate = Rect::from_min_size(
             Pos2::new(body.left() + 1., body.bottom() - PLATE),
             Vec2::new(body.width() - 2., PLATE),
+        );
+        ui.tooltip(
+            plate,
+            "Click to edit this channel's EQ, dynamics and tone in Channel FX",
         );
         if Self::name_plate(ui, plate, &name, color, selected) {
             self.selected_channel = i;
@@ -170,6 +182,7 @@ impl IronRoom {
         let body = Self::strip_body(ui, rect);
         let pick = Selector::new(Choice::index(&mut preset, &MIX_NAMES))
             .caption("MIX")
+            .tooltip("A starting mix: levels, pans and processing for every channel")
             .show(
                 ui,
                 Rect::from_min_size(body.min, Vec2::new(body.width(), 40.)),
@@ -181,6 +194,7 @@ impl IronRoom {
         changed |= Knob::value(&mut self.project.room, 0.0..=1.0)
             .diameter(24.)
             .label("ROOM")
+            .tooltip("The room's reverb level in the mix")
             .accent(Accent::VIOLET)
             .formatter(percent)
             .show_labelled(ui, knob(body.left()))
@@ -188,6 +202,7 @@ impl IronRoom {
         changed |= Knob::value(&mut self.project.parallel, 0.0..=1.0)
             .diameter(24.)
             .label("PARALLEL")
+            .tooltip("Parallel compression: blends in a heavily squashed copy of the kit for punch")
             .accent(TEAL)
             .formatter(percent)
             .show_labelled(ui, knob(body.left() + half))
@@ -207,6 +222,7 @@ impl IronRoom {
             self.project.master = from_db(db).min(1.5);
             changed = true;
         }
+        ui.tooltip(fader, "Master level, with its meter");
         let plate = Rect::from_min_size(
             Pos2::new(body.left() + 1., body.bottom() - PLATE),
             Vec2::new(body.width() - 2., PLATE),
@@ -277,6 +293,7 @@ impl IronRoom {
             .logarithmic()
             .arc(true)
             .label("HIGH-PASS")
+            .tooltip("Cuts the lows below this frequency")
             .accent(color)
             .default_value(25.)
             .range_labels("20", "2k")
@@ -295,6 +312,11 @@ impl IronRoom {
                 .bipolar()
                 .arc(true)
                 .label(label)
+                .tooltip(match label {
+                    "LOW" => "Low shelf: boost or cut the lows",
+                    "HIGH" => "High shelf: boost or cut the highs",
+                    _ => "Boost or cut around 1.5 kHz",
+                })
                 .accent(color)
                 .default_value(0.)
                 .range_labels("-18", "+18")
@@ -320,6 +342,7 @@ impl IronRoom {
             .diameter(d)
             .arc(true)
             .label("THRESHOLD")
+            .tooltip("The compressor works on hits louder than this")
             .default_value(-18.)
             .formatter(|v| format!("{v:.1} dB"))
             .show_labelled(ui, cell(dy, 0., extra));
@@ -328,6 +351,7 @@ impl IronRoom {
             .arc(true)
             .logarithmic()
             .label("RATIO")
+            .tooltip("How hard the compressor turns down what goes over the threshold")
             .default_value(1.)
             .formatter(|v| format!("{v:.1}:1"))
             .show_labelled(ui, cell(dy, 1., extra));
@@ -336,6 +360,9 @@ impl IronRoom {
             .arc(true)
             .logarithmic()
             .label("ATTACK")
+            .tooltip(
+                "How quickly the compressor reacts: slower lets more of each hit's crack through",
+            )
             .default_value(10.)
             .formatter(milliseconds)
             .show_labelled(ui, cell(dy, 2., extra));
@@ -344,6 +371,7 @@ impl IronRoom {
             .arc(true)
             .logarithmic()
             .label("RELEASE")
+            .tooltip("How quickly the compressor lets go after a hit")
             .default_value(100.)
             .formatter(milliseconds)
             .show_labelled(ui, cell(dy, 3., extra));
@@ -351,6 +379,7 @@ impl IronRoom {
             .diameter(d)
             .arc(true)
             .label("MAKEUP")
+            .tooltip("Turns the channel back up after compression")
             .default_value(0.)
             .formatter(|v| format!("+{v:.1} dB"))
             .show_labelled(ui, cell(dy, 4., extra));
@@ -358,6 +387,9 @@ impl IronRoom {
         let top = top + row_h + 10.;
         let tone = module(ui, "TONE", inner.left(), top, 3., 0.);
         IconButton::toggle(&mut s.polarity, Icon::Phase)
+            .tooltip(
+                "Flip this channel's polarity, to fix a thin sound between close and room mics",
+            )
             .diameter(26.)
             .accent(TEAL)
             .show(
@@ -369,6 +401,7 @@ impl IronRoom {
             .bipolar()
             .arc(true)
             .label("TUNING")
+            .tooltip("Tune the drum up or down, in semitones")
             .accent(Accent::VIOLET)
             .default_value(0.)
             .range_labels("-12", "+12")
@@ -378,6 +411,7 @@ impl IronRoom {
             .diameter(d)
             .arc(true)
             .label("DECAY")
+            .tooltip("Shortens the drum's ring")
             .accent(Accent::VIOLET)
             .default_value(1.)
             .formatter(percent)
@@ -386,6 +420,7 @@ impl IronRoom {
             .diameter(d)
             .arc(true)
             .label("ROOM SEND")
+            .tooltip("How much of this channel goes to the room's reverb")
             .accent(Accent::VIOLET)
             .formatter(percent)
             .show_labelled(ui, cell(tone.body, 2., 0.));
@@ -398,12 +433,14 @@ impl IronRoom {
             .arc(true)
             .logarithmic()
             .label("DECAY")
+            .tooltip("How long the room's reverb rings, for every channel")
             .accent(Accent::VIOLET)
             .formatter(|v| format!("{v:.1} s"))
             .show_labelled(ui, cell(room.body, 0., 0.));
         let x = room.body.left() + cell_w + 16.;
         let cy = room.body.center().y;
         let apply = PillButton::new("APPLY SOUND EDITS")
+            .tooltip("Rebuild the kit with your EQ, dynamics, tuning, decay and room edits")
             .accent(ORANGE)
             .show(ui, Pos2::new(x, cy - 26.))
             .clicked;

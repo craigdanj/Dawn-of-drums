@@ -223,7 +223,9 @@ impl IronRoom {
             tooltip(ui, rect, pos, &name);
         }
 
-        let load = PillButton::new("LOAD INTO PATTERN").size(Vec2::new(width, 32.));
+        let load = PillButton::new("LOAD INTO PATTERN")
+            .size(Vec2::new(width, 32.))
+            .tooltip("Replace the pattern's hits with the selected groove");
         let load = if self.groove.is_none() {
             load.accent(pal.text_dim)
         } else {

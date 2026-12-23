@@ -67,6 +67,7 @@ impl IronRoom {
         };
         row.x -= 30.;
         if IconButton::new(Icon::Gear)
+            .tooltip("Settings: audio and MIDI devices, MIDI notes, autosave")
             .ghost()
             .diameter(30.)
             .show(ui, Pos2::new(row.x, cy - 15.))
@@ -75,17 +76,30 @@ impl IronRoom {
             self.settings = true;
         }
         row.space(12.);
-        if row.pill(ui, PillButton::new("EXPORT MIDI")) {
+        if row.pill(
+            ui,
+            PillButton::new("EXPORT MIDI").tooltip("Save the pattern or song as a MIDI file"),
+        ) {
             self.export(false);
         }
-        if row.pill(ui, PillButton::new("EXPORT WAV")) {
+        if row.pill(
+            ui,
+            PillButton::new("EXPORT WAV").tooltip("Render the pattern or song to a WAV file"),
+        ) {
             self.export(true);
         }
         row.space(6.);
-        if row.pill(ui, PillButton::new("SAVE AS")) {
+        if row.pill(
+            ui,
+            PillButton::new("SAVE AS").tooltip("Save this session as a new Iron Room project"),
+        ) {
             self.save(true);
         }
-        if row.pill(ui, PillButton::new("NEW")) {
+        if row.pill(
+            ui,
+            PillButton::new("NEW")
+                .tooltip("Start a new session with the factory kit and an empty pattern"),
+        ) {
             self.checkpoint();
             self.project = Project::factory(&self.content);
             self.project.patterns[0].events.clear();
@@ -109,6 +123,7 @@ impl IronRoom {
         let mut x = body.left();
         let playing = self.playing();
         if IconButton::new(Icon::Stop)
+            .tooltip("Stop")
             .diameter(34.)
             .show(ui, Pos2::new(x, cy - 17.))
             .clicked
@@ -119,6 +134,7 @@ impl IronRoom {
         x += 34. + 10.;
         let mut play = playing;
         if IconButton::toggle(&mut play, Icon::Play)
+            .tooltip("Play or stop")
             .diameter(42.)
             .accent(Accent::GREEN)
             .show(ui, Pos2::new(x, cy - 21.))
@@ -129,6 +145,9 @@ impl IronRoom {
         x += 42. + 10.;
         let mut recording = self.recording();
         if IconButton::toggle(&mut recording, Icon::Record)
+            .tooltip(
+                "Record: hits played on the pads or a MIDI kit go into the pattern while it plays",
+            )
             .diameter(34.)
             .accent(Accent::RED)
             .show(ui, Pos2::new(x, cy - 17.))
@@ -140,6 +159,7 @@ impl IronRoom {
         }
         x += 34. + 10.;
         if IconButton::toggle(&mut self.project.looping, Icon::Loop)
+            .tooltip("Loop: start again from the top at the end")
             .diameter(34.)
             .accent(ORANGE)
             .show(ui, Pos2::new(x, cy - 17.))
@@ -155,22 +175,25 @@ impl IronRoom {
         );
         x += 150. + 14.;
         let mut bpm = self.project.bpm as f32;
+        let bpm_box = Rect::from_min_size(Pos2::new(x, cy - 16.), Vec2::new(116., 32.));
         if NumberBox::value(&mut bpm, 30.0..=300.0)
             .label("BPM")
             .decimals(1)
             .speed(0.2)
-            .show(
-                ui,
-                Rect::from_min_size(Pos2::new(x, cy - 16.), Vec2::new(116., 32.)),
-            )
+            .show(ui, bpm_box)
             .changed
         {
             self.project.bpm = f64::from(bpm);
             self.changed();
         }
+        ui.tooltip(
+            bpm_box,
+            "Tempo in beats per minute: drag up or down to change it",
+        );
         x += 116. + 14.;
         let mut mode = usize::from(self.project.song_mode);
         if Segmented::new(Choice::index(&mut mode, &["PATTERN", "SONG"]))
+            .tooltip("Play the pattern being edited, or the whole song")
             .show(
                 ui,
                 Rect::from_min_size(Pos2::new(x, cy - 15.), Vec2::new(200., 30.)),
@@ -188,6 +211,7 @@ impl IronRoom {
             .diameter(30.)
             .arc(true)
             .label("SWING")
+            .tooltip("Swing: delays every second 16th note for a shuffled feel")
             .default_value(0.)
             .formatter(percent)
             .show_labelled(ui, cell(x))
@@ -202,6 +226,7 @@ impl IronRoom {
             .diameter(30.)
             .arc(true)
             .label("FEEL")
+            .tooltip("Feel: moves each hit by up to this much at random, like a human drummer")
             .default_value(0.)
             .formatter(milliseconds)
             .show_labelled(ui, cell(x))
@@ -216,7 +241,7 @@ impl IronRoom {
             cy,
         };
         // An empty history greys its button out.
-        let redo = PillButton::new("REDO");
+        let redo = PillButton::new("REDO").tooltip("Redo the last change you undid");
         let redo = if self.redo.is_empty() {
             redo.accent(ui.theme().palette.text_dim)
         } else {
@@ -225,7 +250,7 @@ impl IronRoom {
         if row.pill(ui, redo) {
             self.undo(true);
         }
-        let undo = PillButton::new("UNDO");
+        let undo = PillButton::new("UNDO").tooltip("Undo the last change");
         let undo = if self.undo.is_empty() {
             undo.accent(ui.theme().palette.text_dim)
         } else {
@@ -236,7 +261,12 @@ impl IronRoom {
         }
         if self.sound_dirty {
             row.space(6.);
-            if row.pill(ui, PillButton::new("APPLY SOUND EDITS").accent(ORANGE)) {
+            if row.pill(
+                ui,
+                PillButton::new("APPLY SOUND EDITS").accent(ORANGE).tooltip(
+                    "Rebuild the kit with your EQ, dynamics, tuning, decay and room edits",
+                ),
+            ) {
                 self.apply_sound();
             }
             let led = Led::new(1.).color(ORANGE);

@@ -50,6 +50,7 @@ impl IronRoom {
         let mut x = inner.left();
         if Selector::new(Choice::index(&mut selected, &options))
             .caption("PATTERN")
+            .tooltip("The pattern to edit")
             .show(
                 ui,
                 Rect::from_min_size(Pos2::new(x, inner.top()), Vec2::new(210., inner.height())),
@@ -65,6 +66,7 @@ impl IronRoom {
         let mut meter = SIGNATURES.iter().position(|s| *s == signature).unwrap_or(0);
         if Selector::new(Choice::index(&mut meter, &SIGNATURES))
             .caption("METER")
+            .tooltip("The pattern's time signature. Hits past the new end are removed")
             .show(
                 ui,
                 Rect::from_min_size(Pos2::new(x, inner.top()), Vec2::new(110., inner.height())),
@@ -113,17 +115,19 @@ impl IronRoom {
         }
         let old = self.project.pattern().bars;
         let mut bars = old as f32;
+        let bars_box = Rect::from_min_size(
+            Pos2::new(name_field.right() + 8., inner.top()),
+            Vec2::new(96., 30.),
+        );
+        ui.tooltip(
+            bars_box,
+            "The pattern's length in bars. Shortening it removes the hits past the end",
+        );
         if NumberBox::value(&mut bars, 1.0..=16.0)
             .label("BARS")
             .decimals(0)
             .speed(0.05)
-            .show(
-                ui,
-                Rect::from_min_size(
-                    Pos2::new(name_field.right() + 8., inner.top()),
-                    Vec2::new(96., 30.),
-                ),
-            )
+            .show(ui, bars_box)
             .changed
         {
             let bars = (bars.round() as u32).clamp(1, 16);
@@ -140,16 +144,19 @@ impl IronRoom {
         }
         let mut bx = x;
         let by = inner.bottom() - 28.;
-        let mut pill = |ui: &mut Ui<'_>, text: &str| {
+        let mut pill = |ui: &mut Ui<'_>, text: &str, tip: &str| {
             let w = PillButton::new(text).measure(ui).x - 6.;
             let clicked = PillButton::new(text)
+                .tooltip(tip)
                 .size(Vec2::new(w, 28.))
                 .show(ui, Pos2::new(bx, by))
                 .clicked;
             bx += w + 6.;
             clicked
         };
-        if pill(ui, "+ PATTERN") && self.project.patterns.len() < 128 {
+        if pill(ui, "+ PATTERN", "Add an empty two-bar pattern")
+            && self.project.patterns.len() < 128
+        {
             self.checkpoint();
             self.project.patterns.push(Pattern {
                 name: format!("Pattern {}", self.project.patterns.len() + 1),
@@ -161,7 +168,8 @@ impl IronRoom {
             self.selected_hits.clear();
             self.changed();
         }
-        if pill(ui, "DUPLICATE") && self.project.patterns.len() < 128 {
+        if pill(ui, "DUPLICATE", "Add a copy of this pattern") && self.project.patterns.len() < 128
+        {
             self.checkpoint();
             let mut p = self.project.pattern().clone();
             p.name.push_str(" copy");
@@ -169,7 +177,9 @@ impl IronRoom {
             self.project.selected = self.project.patterns.len() - 1;
             self.changed();
         }
-        if pill(ui, "+ SONG CLIP") && self.project.song.len() < 128 {
+        if pill(ui, "+ SONG CLIP", "Add this pattern to the end of the song")
+            && self.project.song.len() < 128
+        {
             self.checkpoint();
             self.project.song.push(Clip {
                 pattern: self.project.selected,
@@ -181,15 +191,18 @@ impl IronRoom {
         // Tool and snap, stacked at the right.
         let w = 216.;
         let right = inner.right() - w;
-        Segmented::new(Choice::index(&mut self.tool, &["DRAW", "SELECT", "ERASE"])).show(
-            ui,
-            Rect::from_min_size(Pos2::new(right, inner.top()), Vec2::new(w, 28.)),
-        );
+        Segmented::new(Choice::index(&mut self.tool, &["DRAW", "SELECT", "ERASE"]))
+            .tooltip("Draw adds hits, Select picks hits to edit, Erase removes them")
+            .show(
+                ui,
+                Rect::from_min_size(Pos2::new(right, inner.top()), Vec2::new(w, 28.)),
+            );
         let mut snap = SNAPS
             .iter()
             .position(|s| (*s - self.snap).abs() < 1e-9)
             .unwrap_or(0);
         if Segmented::new(Choice::index(&mut snap, &["1/16", "1/32", "1/16T"]))
+            .tooltip("The grid that drawn hits and Quantize snap to")
             .accent(TEAL)
             .show(
                 ui,
@@ -652,7 +665,11 @@ impl IronRoom {
             clicked
         };
         let length = self.project.pattern().length();
-        if pill(ui, PillButton::new("QUANTIZE")) {
+        if pill(
+            ui,
+            PillButton::new("QUANTIZE")
+                .tooltip("Snap the selected hits to the grid, or every hit if none are selected"),
+        ) {
             self.checkpoint();
             let snap = self.snap;
             let selected = self.selected_hits.clone();
@@ -664,16 +681,31 @@ impl IronRoom {
             }
             self.changed();
         }
-        if pill(ui, PillButton::new("GHOST")) {
+        if pill(
+            ui,
+            PillButton::new("GHOST").tooltip("Make the selected hits quiet ghost notes"),
+        ) {
             self.set_velocity(42);
         }
-        if pill(ui, PillButton::new("FLAM")) {
+        if pill(
+            ui,
+            PillButton::new("FLAM").tooltip("Add a second hit 25 ms after each selected hit"),
+        ) {
             self.add_repeats(2, 0.025 * self.project.bpm / 15.);
         }
-        if pill(ui, PillButton::new("ROLL")) {
+        if pill(
+            ui,
+            PillButton::new("ROLL")
+                .tooltip("Turn each selected hit into a roll of four 32nd notes"),
+        ) {
             self.add_repeats(4, 0.5);
         }
-        if pill(ui, PillButton::new("DELETE").accent(Accent::RED)) {
+        if pill(
+            ui,
+            PillButton::new("DELETE")
+                .accent(Accent::RED)
+                .tooltip("Delete the selected hits"),
+        ) {
             self.delete_selection();
         }
         let x = x + 10.;
@@ -687,6 +719,7 @@ impl IronRoom {
                     .diameter(26.)
                     .arc(true)
                     .label("VELOCITY")
+                    .tooltip("How hard the selected hits are played")
                     .step(1.)
                     .formatter(|v| format!("{v:.0}"))
                     .show_labelled(ui, cell(x))
@@ -700,6 +733,7 @@ impl IronRoom {
                     .arc(true)
                     .accent(TEAL)
                     .label("CHANCE")
+                    .tooltip("How likely the selected hits are to play each time round")
                     .default_value(1.)
                     .formatter(percent)
                     .show_labelled(ui, cell(x + 76.))

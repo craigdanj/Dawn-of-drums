@@ -29,6 +29,7 @@ impl IronRoom {
             Vec2::new(176., 28.),
         );
         if Segmented::new(Choice::index(&mut view, &["DRUM KIT", "PADS"]))
+            .tooltip("Play the kit from its picture, or from a grid of pads")
             .show(ui, seg)
             .changed
         {
@@ -41,6 +42,7 @@ impl IronRoom {
         );
         if Selector::new(Choice::index(&mut kit, &KIT_NAMES))
             .caption("KIT")
+            .tooltip("The drum kit, with a mix to suit it")
             .show(ui, chooser)
             .changed
             && kit != self.kit_name
@@ -264,6 +266,7 @@ impl IronRoom {
         let layers = Rect::from_min_size(Pos2::new(inner.left(), y), Vec2::new(inner.width(), 44.));
         if Selector::new(Choice::index(&mut variant, &options))
             .caption("LAYERS")
+            .tooltip("Which set of recordings this articulation plays")
             .tint(color)
             .show(ui, layers)
             .changed
@@ -273,6 +276,9 @@ impl IronRoom {
         }
         y = layers.bottom() + 16.;
         if PillButton::new("IMPORT RECORDINGS…")
+            .tooltip(
+                "Play your own audio files for this articulation instead of the factory recordings",
+            )
             .show(ui, Pos2::new(inner.left(), y))
             .clicked
         {
@@ -291,6 +297,7 @@ impl IronRoom {
             );
             y += 26.;
             if PillButton::new("RESTORE FACTORY")
+                .tooltip("Go back to the factory recordings for this articulation")
                 .show(ui, Pos2::new(inner.left(), y))
                 .clicked
             {
