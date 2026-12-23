@@ -249,7 +249,7 @@
     "src/ui/about.rs": "1081ac5d670b412a5ab602c7b3409f10b5c68539a4c99792ba1489948fdee042",
     "src/ui/browser.rs": "28344dffced00fb5ebcc15ff6921d9080ec5343ac12f1aac144a58ad00913e27",
     "src/ui/editor.rs": "1c3cffba6859600c09b15755412b2f0c1e7ca79e66c310c4f2a9c48882d2e6cf",
-    "src/ui/header.rs": "01b519fc3ff37117f876a4d068930cdcdad14fc4844b036a4fa0ab4e0bdab044",
+    "src/ui/header.rs": "4f6f095048e70e07d9180e2dd83cfe73654e9af0abf71f65eb46a461c774f626",
     "src/ui/kit.rs": "b904b42d0583720159d7153726ac0cd05d0451fb670eebd5d761367721288a36",
     "src/ui/kit_view.rs": "c2194c3bc11cfc460641baee4e54bfd482da5ab0c7a03ce84232819dc76f193b",
     "src/ui/mixer.rs": "cc1fdde6e500b3d786fb404a29911361334e75cd8304169a2f47d6c7014e235e",
