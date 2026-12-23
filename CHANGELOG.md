@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed swing, shuffle and triplet grooves in the library playing almost straight: their swung hits now sit on the triplet.
 - Clicking the logo in the header opens an About box: the logo large, the name, and the version, author and year.
 - The macOS app icon is now the drum logo on a dark rounded square, so the Dock shows it without a grey tile.
 - Added six hand-written songs (pop, rock, progressive, funk, jazz, blues), played from a new SONGS tab in the browser. Each song carries its own patterns, written bar by bar as drum tab in `src/songs.rs`: phrases vary every bar or two, every section is set up by a fill and lands on a crash, and swing and shuffle are written on a true triplet grid. Loading one replaces the patterns and song arrangement and keeps the kit and mix. These replace an earlier set of 57 songs generated from the groove library.

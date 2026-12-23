@@ -1060,7 +1060,13 @@ mod tests {
         }
         app.browse_songs = false;
         // A swing song in the drum editor: its triplet grid.
-        if let Some(song) = app.content.songs.iter().find(|s| s.genre == "Jazz").cloned() {
+        if let Some(song) = app
+            .content
+            .songs
+            .iter()
+            .find(|s| s.genre == "Jazz")
+            .cloned()
+        {
             app.project.load_song(&song);
             app.project.selected = 1;
             app.tab = 1;
