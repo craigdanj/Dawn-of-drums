@@ -3,13 +3,15 @@
 //! Each bar is a list of `(lane, row)` pairs. A row is a grid of cells
 //! spread evenly across the bar: 16 cells is a 16th-note grid in 4/4, 12 a
 //! triplet grid (swing and shuffle), 14 a 16th grid in 7/8, 20 in 5/4.
-//! `|` and spaces are only for reading. Cells:
+//! `|` is only for reading. Cells:
 //!
-//! - `X` accent, `x` normal, `o` medium, `g` ghost, `q` feathered (softest)
-//! - `-` or `.` rest
+//! - `1` to `9` how hard: 1-2 ghost notes, 3-4 soft, 5-6 medium, 7-9 hard
+//! - `f` a flam: a soft grace note just before a hard hit
+//! - `-` rest
 //!
-//! Every hit gets a small, fixed velocity variation so repeated bars don't
-//! sound copied.
+//! The nine levels sit inside the kit's recorded velocity layers, so small
+//! variations never flip a hit to another recording. Each song also has a
+//! [`Feel`]: how its drummer sits against the grid.
 
 use crate::content::{Section, Song};
 use crate::model::{meter, Hit, Pattern};
@@ -20,6 +22,7 @@ const K: &str = "kick";
 const S: &str = "snare";
 const X: &str = "stick";
 const H: &str = "closed";
+const SE: &str = "semi";
 const O: &str = "open";
 const F: &str = "foot";
 const R: &str = "ride";
@@ -35,17 +38,37 @@ const CB: &str = "cowbell";
 /// A bar of silence, to let the last hit ring.
 const REST: Bar = &[];
 
+/// Velocities of the levels 1 to 9.
+const LEVELS: [i32; 9] = [12, 22, 34, 50, 71, 89, 106, 114, 122];
+/// How far ahead of its main stroke a flam's grace note falls.
+const FLAM_MS: f64 = 24.;
+
 /// The factory songs, in browser order.
 pub fn all() -> Vec<Song> {
     vec![pop(), rock(), progressive(), funk(), jazz(), blues()]
 }
 
+/// How a song's drummer sits against the grid, in milliseconds; positive
+/// is late.
+#[derive(Clone, Copy)]
+struct Feel {
+    kick: f64,
+    /// Snare, cross-stick and toms.
+    snare: f64,
+    cymbals: f64,
+    /// Extra delay on the second and fourth 16th of each beat.
+    swing: f64,
+    /// Every hit strays up to this much either way.
+    loose: f64,
+}
+
 struct Writer {
     song: Song,
+    feel: Feel,
 }
 
 impl Writer {
-    fn new(name: &str, genre: &str, style: &str, bpm: f64) -> Self {
+    fn new(name: &str, genre: &str, style: &str, bpm: f64, feel: Feel) -> Self {
         Self {
             song: Song {
                 name: name.into(),
@@ -55,56 +78,78 @@ impl Writer {
                 patterns: Vec::new(),
                 sections: Vec::new(),
             },
+            feel,
         }
     }
     /// Adds a pattern made of `bars`; returns its index.
     fn pattern(&mut self, name: &str, signature: &str, bars: &[Bar]) -> usize {
-        self.song.patterns.push(tab(name, signature, bars));
+        let pattern = tab(name, signature, bars, self.song.bpm, self.feel);
+        self.song.patterns.push(pattern);
         self.song.patterns.len() - 1
     }
-    fn play(&mut self, label: &str, pattern: usize, repeats: u32) {
+    fn play(&mut self, label: &str, pattern: usize) {
         self.song.sections.push(Section {
             label: label.into(),
             pattern,
-            repeats,
+            repeats: 1,
         });
+    }
+    /// Adds a pattern and plays it next.
+    fn section(&mut self, name: &str, signature: &str, bars: &[Bar]) -> usize {
+        let pattern = self.pattern(name, signature, bars);
+        self.play(name, pattern);
+        pattern
     }
 }
 
 /// Reads tab into a pattern. Panics on a bad cell or uneven rows: the songs
 /// are fixed, and the tests build every one.
-fn tab(name: &str, signature: &str, bars: &[Bar]) -> Pattern {
+fn tab(name: &str, signature: &str, bars: &[Bar], bpm: f64, feel: Feel) -> Pattern {
     let (n, d) = meter(signature).expect("song signature");
     let bar_steps = f64::from(n * 16 / d);
     let mut events = Vec::new();
     for (b, bar) in bars.iter().enumerate() {
         let mut width = None;
         for &(lane, row) in bar.iter() {
-            let cells: Vec<char> = row.chars().filter(|c| !matches!(c, ' ' | '|')).collect();
+            let cells: Vec<char> = row.chars().filter(|c| *c != '|').collect();
             assert!(
                 *width.get_or_insert(cells.len()) == cells.len(),
                 "{name}: bar {} has rows of different lengths",
                 b + 1
             );
             for (i, c) in cells.iter().enumerate() {
-                let velocity: i32 = match c {
-                    'X' => 120,
-                    'x' => 100,
-                    'o' => 80,
-                    'g' => 46,
-                    'q' => 30,
-                    '-' | '.' => continue,
+                let level = match c {
+                    '1'..='9' => LEVELS[*c as usize - '1' as usize],
+                    'f' => LEVELS[7],
+                    '-' => continue,
                     other => panic!("{name}: unknown cell {other:?}"),
                 };
-                let spread = if velocity < 50 { 3 } else { 5 };
-                let velocity = (velocity + wobble(name, b, lane, i, spread)).clamp(1, 127);
-                events.push(Hit {
+                let at = i as f64 * bar_steps / cells.len() as f64;
+                let step = b as f64 * bar_steps + at;
+                let mut offset = match lane {
+                    K => feel.kick,
+                    S | X | T1 | T2 => feel.snare,
+                    _ => feel.cymbals,
+                };
+                if at % 2. == 1. {
+                    offset += feel.swing;
+                }
+                offset += feel.loose * stray(name, b, lane, i, 1);
+                let hit = |step: f64, velocity: f64| Hit {
                     lane: lane.into(),
-                    step: b as f64 * bar_steps + i as f64 * bar_steps / cells.len() as f64,
-                    velocity: velocity as u8,
+                    step,
+                    velocity: velocity.round() as u8,
                     prob: 1.,
-                    offset: 0.,
-                });
+                    offset,
+                };
+                if *c == 'f' {
+                    let grace = step - FLAM_MS * bpm / 15000.;
+                    assert!(grace > 0., "{name}: flam on the first beat");
+                    events.push(hit(grace, f64::from(LEVELS[1])));
+                }
+                let spread = if level < 30 { 3. } else { 4. };
+                let velocity = f64::from(level) + spread * stray(name, b, lane, i, 2);
+                events.push(hit(step, velocity));
             }
         }
     }
@@ -117,1122 +162,441 @@ fn tab(name: &str, signature: &str, bars: &[Bar]) -> Pattern {
     }
 }
 
-/// A fixed velocity change in -spread..=spread for one hit.
-fn wobble(name: &str, bar: usize, lane: &str, cell: usize, spread: i32) -> i32 {
+/// A fixed "random" value in -1..=1 for one hit, so a bar that comes back
+/// isn't an exact copy and the song still plays the same every time.
+fn stray(name: &str, bar: usize, lane: &str, cell: usize, salt: u8) -> f64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for byte in name
         .bytes()
         .chain(lane.bytes())
-        .chain((bar as u32).to_le_bytes())
-        .chain((cell as u32).to_le_bytes())
+        .chain([bar as u8, cell as u8, salt])
     {
         h = (h ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
     }
-    (h % (2 * spread as u64 + 1)) as i32 - spread
+    h = (h ^ (h >> 32)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    (h >> 32) as f64 / f64::from(u32::MAX) * 2. - 1.
 }
 
-// ---------------------------------------------------------------- Pop ----
-// Golden Hour: cross-stick verses, a four-on-the-floor pre-chorus that
-// builds, an open-hat chorus, a half-time bridge on the ride.
-
-const P_IN_A: Bar = &[(H, "x-o-|x-o-|x-o-|x-o-"), (K, "x---|----|x---|----")];
-const P_IN_B: Bar = &[(H, "x-o-|x-o-|x-o-|x-o-"), (K, "x---|----|x-x-|----")];
-const P_IN_C: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x-o-"),
-    (X, "----|x---|----|x---"),
-    (K, "x---|---o|x-x-|----"),
-];
-const P_IN_FILL: Bar = &[
-    (H, "x-o-|x-o-|x---|----"),
-    (X, "----|x---|----|----"),
-    (S, "----|----|--g-|ooxX"),
-    (K, "x---|----|x---|x---"),
-];
-const P_V_START: Bar = &[
-    (C1, "x---|----|----|----"),
-    (H, "--o-|x-o-|x-o-|x-o-"),
-    (X, "----|x---|----|x---"),
-    (K, "x---|---o|x-x-|----"),
-];
-const P_V_A: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x-o-"),
-    (X, "----|x---|----|x---"),
-    (K, "x---|---o|x-x-|----"),
-];
-const P_V_B: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x-o-"),
-    (X, "----|x---|----|x---"),
-    (K, "x---|----|x---|--o-"),
-];
-const P_V_C: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x---"),
-    (O, "----|----|----|--o-"),
-    (X, "----|x---|----|x---"),
-    (K, "x---|---o|x-x-|----"),
-];
-const P_V_UP: Bar = &[
-    (H, "x-o-|x-o-|x-o-|----"),
-    (X, "----|x---|----|----"),
-    (S, "----|----|----|o-xX"),
-    (K, "x---|---o|x-x-|x---"),
-];
-const P_PRE_IN: Bar = &[
-    (C1, "X---|----|----|----"),
-    (H, "--x-|x-x-|x-x-|x-x-"),
-    (S, "----|x---|----|x---"),
-    (K, "x---|x---|x---|x---"),
-];
-const P_PRE_A: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|x---|----|x---"),
-    (K, "x---|x---|x---|x---"),
-];
-const P_PRE_B: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|x---|----|x--g"),
-    (K, "x---|x---|x---|x-x-"),
-];
-const P_PRE_UP: Bar = &[(S, "o-o-|o-o-|xxxx|XXXX"), (K, "x---|x---|x---|x---")];
-const P_CH_A: Bar = &[
-    (C1, "X---|----|----|----"),
-    (H, "--x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|---o|x-x-|---o"),
-];
-const P_CH_B: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x---"),
-    (O, "----|----|----|--o-"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|---o|x-x-|----"),
-];
-const P_CH_C: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X--g"),
-    (K, "x---|---o|x-x-|---o"),
-];
-const P_CH_D: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x---"),
-    (O, "----|----|----|--x-"),
-    (S, "----|X---|--g-|X---"),
-    (K, "x---|---o|x-x-|----"),
-];
-const P_CH_E: Bar = &[
-    (C2, "X---|----|----|----"),
-    (H, "--x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|---o|x-x-|---o"),
-];
-const P_CH_FILL: Bar = &[
-    (H, "x-x-|x-x-|----|----"),
-    (S, "----|X---|x-x-|----"),
-    (T1, "----|----|----|xx--"),
-    (T2, "----|----|----|--xx"),
-    (K, "x---|---o|x---|----"),
-];
-const P_CH_BIG_FILL: Bar = &[
-    (S, "X-xx|x---|----|----"),
-    (T1, "----|--xx|x---|----"),
-    (T2, "----|----|--xx|x-x-"),
-    (K, "x---|----|----|x-x-"),
-];
-const P_V2_START: Bar = &[
-    (C1, "x---|----|----|----"),
-    (H, "--o-|x-o-|x-o-|x-o-"),
-    (S, "----|x--g|----|x-g-"),
-    (K, "x---|---o|x-x-|----"),
-];
-const P_V2_A: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x-o-"),
-    (S, "----|x--g|----|x-g-"),
-    (K, "x---|---o|x-x-|----"),
-];
-const P_V2_B: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x-o-"),
-    (S, "--g-|x---|---g|x---"),
-    (K, "x---|----|x---|--o-"),
-];
-const P_V2_C: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x---"),
-    (O, "----|----|----|--o-"),
-    (S, "----|x--g|----|x---"),
-    (K, "x---|---o|x-x-|----"),
-];
-const P_V2_UP: Bar = &[
-    (H, "x-o-|x-o-|x-o-|----"),
-    (S, "----|x---|--g-|o-xX"),
-    (K, "x---|---o|x-x-|x---"),
-];
-const P_BR_A: Bar = &[
-    (C1, "X---|----|----|----"),
-    (R, "--o-|o-o-|o-o-|o-o-"),
-    (S, "----|----|X---|----"),
-    (K, "x---|----|----|--o-"),
-];
-const P_BR_B: Bar = &[
-    (R, "o-o-|o-o-|o-o-|o-o-"),
-    (S, "----|----|X---|----"),
-    (K, "x-o-|----|----|----"),
-];
-const P_BR_C: Bar = &[
-    (R, "o-o-|o-o-|o-o-|o-o-"),
-    (S, "----|----|X---|---g"),
-    (K, "x---|----|---o|--o-"),
-];
-const P_BR_D: Bar = &[
-    (R, "o-o-|o-o-|o-o-|o---"),
-    (S, "----|----|X---|----"),
-    (T2, "----|----|----|x-x-"),
-    (K, "x---|----|----|----"),
-];
-const P_END_FILL: Bar = &[
-    (H, "x-x-|x-x-|----|----"),
-    (S, "----|X---|xxxx|----"),
-    (T1, "----|----|----|xx--"),
-    (T2, "----|----|----|--xX"),
-    (K, "x---|---o|----|----"),
-];
-const P_END: Bar = &[
-    (C1, "X---|----|----|----"),
-    (C2, "X---|----|----|----"),
-    (K, "X---|----|----|----"),
-];
-
+/// Golden Hour: soft floor-tom and cross-stick opening, verses that breathe,
+/// a tom pre-chorus that stops dead, and choruses that push the crash onto
+/// the "and" of four.
+#[rustfmt::skip]
 fn pop() -> Song {
-    let mut w = Writer::new("Golden Hour", "Pop", "Pop", 104.);
-    let intro = w.pattern("Intro", "4/4", &[P_IN_A, P_IN_B, P_IN_C, P_IN_FILL]);
-    let verse = w.pattern(
-        "Verse",
-        "4/4",
-        &[P_V_START, P_V_B, P_V_A, P_V_C, P_V_A, P_V_B, P_V_A, P_V_UP],
-    );
-    let pre = w.pattern("Pre-chorus", "4/4", &[P_PRE_IN, P_PRE_A, P_PRE_B, P_PRE_UP]);
-    let chorus = w.pattern(
-        "Chorus",
-        "4/4",
-        &[
-            P_CH_A, P_CH_B, P_CH_C, P_CH_D, P_CH_E, P_CH_B, P_CH_C, P_CH_FILL,
-        ],
-    );
-    let verse2 = w.pattern(
-        "Verse 2",
-        "4/4",
-        &[
-            P_V2_START, P_V2_B, P_V2_A, P_V2_C, P_V2_A, P_V2_B, P_V2_A, P_V2_UP,
-        ],
-    );
-    let chorus2 = w.pattern(
-        "Chorus 2",
-        "4/4",
-        &[
-            P_CH_A,
-            P_CH_B,
-            P_CH_C,
-            P_CH_D,
-            P_CH_E,
-            P_CH_B,
-            P_CH_C,
-            P_CH_BIG_FILL,
-        ],
-    );
-    let bridge = w.pattern(
-        "Bridge",
-        "4/4",
-        &[
-            P_BR_A, P_BR_B, P_BR_C, P_BR_D, P_BR_A, P_BR_B, P_PRE_A, P_PRE_UP,
-        ],
-    );
-    let last = w.pattern(
-        "Last chorus",
-        "4/4",
-        &[
-            P_CH_A, P_CH_B, P_CH_E, P_CH_D, P_CH_A, P_CH_B, P_CH_E, P_CH_FILL,
-        ],
-    );
-    let outro = w.pattern(
-        "Outro",
-        "4/4",
-        &[
-            P_CH_A, P_CH_B, P_CH_C, P_CH_D, P_CH_E, P_CH_B, P_CH_C, P_END_FILL,
-        ],
-    );
-    let end = w.pattern("Ending", "4/4", &[P_END, REST]);
-    w.play("Intro", intro, 1);
-    w.play("Verse 1", verse, 1);
-    w.play("Pre-chorus", pre, 1);
-    w.play("Chorus", chorus, 1);
-    w.play("Verse 2", verse2, 1);
-    w.play("Pre-chorus", pre, 1);
-    w.play("Chorus 2", chorus2, 1);
-    w.play("Bridge", bridge, 1);
-    w.play("Last chorus", last, 1);
-    w.play("Outro", outro, 1);
-    w.play("Ending", end, 1);
+    let feel = Feel { kick: 0., snare: 5., cymbals: 0., swing: 4., loose: 3. };
+    let mut w = Writer::new("Golden Hour", "Pop", "Pop", 104., feel);
+
+    // Intro: a heartbeat on kick and floor tom, the hats fading in.
+    let i1: Bar = &[(K, "6---|---4|--5-|----"), (T2, "----|--3-|----|--34"), (F, "----|4---|----|4---")];
+    let i2: Bar = &[(K, "6---|---4|--5-|---4"), (T2, "----|--3-|----|--3-"), (X, "----|5---|----|5---"), (F, "----|4---|----|4---")];
+    let i3: Bar = &[(H, "3-2-|3-2-|4-2-|4-23"), (X, "----|5---|----|5---"), (K, "7---|---5|--6-|----")];
+    let i4: Bar = &[(H, "5-3-|5-3-|5---|----"), (X, "----|5---|----|----"), (S, "----|----|--23|4-58"), (K, "7---|---5|--6-|--7-")];
+    w.section("Intro", "4/4", &[i1, i2, i3, i4]);
+
+    // Verse: the kick talks around a steady cross-stick.
+    let v0: Bar = &[(SP, "5---|----|----|----"), (H, "--3-|5-3-|6-3-|5-34"), (X, "----|6---|----|6---"), (K, "7---|---5|--7-|----")];
+    let v1: Bar = &[(H, "6-3-|5-35|6-3-|5-3-"), (X, "----|6---|---3|6---"), (K, "7--5|----|--7-|---4")];
+    let v2: Bar = &[(H, "6-3-|5-3-|6-3-|5-34"), (X, "----|6---|----|6---"), (K, "7---|---5|--7-|----")];
+    let v3: Bar = &[(H, "6-3-|5-3-|6---|----"), (X, "----|6---|--5-|-5--"), (T2, "----|----|----|---5"), (K, "7---|---5|6---|--5-")];
+    let v4: Bar = &[(H, "6-3-|5-3-|6-3-|5---"), (O, "----|----|----|--5-"), (X, "----|6---|----|6---"), (K, "7--5|--5-|--7-|----")];
+    let v7: Bar = &[(H, "6-3-|5-3-|6---|----"), (X, "----|6---|----|----"), (S, "----|----|--2-|34-7"), (T1, "----|----|---5|--6-"), (K, "7---|---5|--7-|----")];
+    w.section("Verse 1", "4/4", &[v0, v1, v2, v3, v2, v1, v4, v7]);
+
+    // Pre-chorus: off the hats onto the floor tom, a swell, then a hole.
+    let p1: Bar = &[(T2, "6-3-|4-3-|6-3-|4-3-"), (S, "----|6---|----|6---"), (K, "7---|--5-|7---|--5-")];
+    let p2: Bar = &[(T2, "6-34|5-3-|6-34|5-3-"), (S, "----|7---|----|7---"), (K, "7---|--5-|7--5|--6-")];
+    let p3: Bar = &[(S, "2323|3434|4545|5656"), (K, "7---|7---|7---|7---")];
+    let p4: Bar = &[(C2, "8---|----|----|----"), (S, "8---|----|----|--78"), (K, "8---|----|----|----"), (F, "----|4---|4---|4---")];
+    let pre = w.section("Pre-chorus", "4/4", &[p1, p2, p3, p4]);
+
+    // Chorus: loose hats, and bar 4 throws its crash ahead of the barline.
+    let c0: Bar = &[(C1, "9---|----|----|----"), (SE, "--4-|7-4-|7-4-|7-4-"), (S, "----|9---|----|9--2"), (K, "9--7|--7-|--8-|----")];
+    let c1: Bar = &[(SE, "7-4-|7-4-|7-4-|7---"), (O, "----|----|----|--6-"), (S, "----|9--2|-2--|9---"), (K, "8---|--7-|7-7-|---5")];
+    let c2: Bar = &[(H, "7-4-|----|----|----"), (SE, "----|7-4-|7-4-|7-4-"), (S, "----|9---|--2-|9-2-"), (K, "8--7|--7-|--8-|--5-")];
+    let c3: Bar = &[(SE, "7-4-|7-4-|7-4-|7---"), (C2, "----|----|----|--9-"), (S, "----|9---|----|9---"), (K, "8---|--7-|7-7-|--9-")];
+    let c4: Bar = &[(SE, "--4-|7-4-|7-4-|7-4-"), (S, "----|9---|----|9--2"), (K, "----|--7-|--8-|---6")];
+    let fill1: Bar = &[(SE, "7-4-|7-4-|----|----"), (S, "----|9---|7-57|----"), (T1, "----|----|-6--|57--"), (T2, "----|----|----|--78"), (K, "8---|--7-|7---|7---")];
+    let fill2: Bar = &[(S, "9-33|--7-|33--|7-89"), (T1, "----|7---|--7-|----"), (T2, "----|----|---7|-7--"), (K, "8---|--7-|7---|7---")];
+    w.section("Chorus", "4/4", &[c0, c1, c2, c3, c4, c1, c2, fill1]);
+
+    // Verse 2: full snare now, with ghost notes around it.
+    let w0: Bar = &[(C1, "7---|----|----|----"), (H, "--3-|5-35|6-3-|5-3-"), (S, "----|8--2|-2--|8---"), (K, "7---|---5|--7-|----")];
+    let w1: Bar = &[(H, "6-3-|5-3-|6-35|5-3-"), (S, "--2-|8---|-2-2|8---"), (K, "7--5|----|--7-|---4")];
+    let w2: Bar = &[(H, "6-3-|5-35|6-3-|5-3-"), (S, "----|8--2|-2--|8--2"), (K, "7---|--5-|--7-|-5--")];
+    let w3: Bar = &[(H, "6-3-|5-3-|6---|----"), (S, "----|8---|--7-|-22-"), (T2, "----|----|----|---6"), (K, "7---|---5|6---|--6-")];
+    let w4: Bar = &[(H, "6-3-|5-3-|6-3-|5---"), (O, "----|----|----|--5-"), (S, "----|8--2|----|8---"), (K, "7--5|--5-|--7-|----")];
+    let w7: Bar = &[(H, "6-3-|5-3-|----|----"), (S, "----|8---|3-4-|5678"), (K, "7---|---5|7---|7---")];
+    w.section("Verse 2", "4/4", &[w0, w1, w2, w3, w2, w1, w4, w7]);
+    w.play("Pre-chorus", pre);
+    w.section("Chorus 2", "4/4", &[c0, c1, c2, c3, c4, c2, c1, fill2]);
+
+    // Bridge: half time and plenty of air.
+    let b0: Bar = &[(C2, "8---|----|----|----"), (R, "----|5---|5-3-|5---"), (S, "----|----|8---|----"), (K, "8---|----|----|--5-")];
+    let b1: Bar = &[(R, "5---|5-3-|5---|5-3-"), (S, "----|----|8---|---2"), (K, "7-5-|----|---6|----")];
+    let b2: Bar = &[(R, "5-3-|5---|5-3-|5---"), (S, "----|---2|8---|-2--"), (T2, "----|----|----|---4"), (K, "7---|--5-|----|--5-")];
+    let b3: Bar = &[(R, "5---|5---|----|----"), (S, "----|----|8---|----"), (T1, "----|----|---5|-5--"), (T2, "----|----|----|--6-"), (K, "7---|---5|----|5---")];
+    w.section("Bridge", "4/4", &[b0, b1, b2, b3, b1, b2, p3, p4]);
+
+    // Last chorus: the kick goes to four on the floor under off-beat hats.
+    let l0: Bar = &[(C1, "9---|----|----|----"), (O, "--6-|--6-|--6-|--6-"), (H, "----|6---|6---|6---"), (S, "----|9---|----|9--2"), (K, "9---|8---|8---|8---")];
+    let l1: Bar = &[(O, "--6-|--6-|--6-|--6-"), (H, "6---|6---|6---|6---"), (S, "----|9---|-2-2|9---"), (K, "8---|8---|8---|8-6-")];
+    let l2: Bar = &[(O, "--6-|--6-|--6-|--6-"), (H, "6---|6---|6---|6---"), (S, "---2|9--2|----|9--2"), (K, "8---|8---|8--6|8---")];
+    w.section("Last chorus", "4/4", &[l0, l1, l2, c3, c4, l1, l2, fill2]);
+
+    let out: Bar = &[(SE, "7-4-|7-4-|----|----"), (S, "----|9---|5678|----"), (T1, "----|----|----|77--"), (T2, "----|----|----|--89"), (K, "8---|--7-|7---|7---")];
+    let end: Bar = &[(C1, "9---|----|----|----"), (C2, "8---|----|----|----"), (K, "9---|----|----|----")];
+    w.section("Outro", "4/4", &[c0, c2, c1, c3, c4, l1, l2, out]);
+    w.section("Ending", "4/4", &[end, REST]);
     w.song
 }
 
-// --------------------------------------------------------------- Rock ----
-// Iron Sunrise: floor-tom intro, an eighth-note riff, washy open-hat
-// choruses, a pounding half-time bridge, a ride-bell guitar solo.
-
-const R_IN_A: Bar = &[(T2, "x-o-|x-o-|x-o-|x-o-"), (K, "x---|----|x---|----")];
-const R_IN_B: Bar = &[
-    (T2, "x-o-|x-o-|x-o-|x-o-"),
-    (S, "----|x---|----|x---"),
-    (K, "x---|----|x-x-|----"),
-];
-const R_IN_UP: Bar = &[(S, "o-o-|x-x-|xxxx|XXXX"), (K, "x---|x---|x---|x---")];
-const R_A: Bar = &[
-    (C1, "X---|----|----|----"),
-    (H, "--x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|----|x-x-|----"),
-];
-const R_B: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|--x-|x-x-|----"),
-];
-const R_C: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X---"),
-    (K, "x-x-|----|x-x-|--x-"),
-];
-const R_D: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x---"),
-    (O, "----|----|----|--X-"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|--x-|x-x-|----"),
-];
-const R_FILL: Bar = &[
-    (H, "x-x-|x-x-|x-x-|----"),
-    (S, "----|X---|----|xx--"),
-    (T1, "----|----|----|--x-"),
-    (T2, "----|----|----|---x"),
-    (K, "x---|--x-|x-x-|----"),
-];
-const R_V_START: Bar = &[
-    (C1, "x---|----|----|----"),
-    (H, "--o-|x-o-|x-o-|x-o-"),
-    (S, "----|x---|----|x---"),
-    (K, "x---|---x|x---|----"),
-];
-const R_V_A: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x-o-"),
-    (S, "----|x---|----|x---"),
-    (K, "x---|---x|x---|----"),
-];
-const R_V_B: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x-o-"),
-    (S, "----|x---|----|x---"),
-    (K, "x---|----|x-x-|---x"),
-];
-const R_V_C: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x---"),
-    (O, "----|----|----|--o-"),
-    (S, "----|x---|----|x---"),
-    (K, "x---|---x|x---|----"),
-];
-const R_V_UP: Bar = &[
-    (H, "x-o-|x-o-|x-o-|----"),
-    (S, "----|x---|--g-|xxXX"),
-    (K, "x---|---x|x---|x---"),
-];
-const R_V2_A: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x-o-"),
-    (S, "----|x--g|----|x-g-"),
-    (K, "x---|---x|x-x-|----"),
-];
-const R_V2_B: Bar = &[
-    (H, "x-o-|x-o-|x-o-|x-o-"),
-    (S, "--g-|x---|-g--|x--g"),
-    (K, "x---|----|x-x-|---x"),
-];
-const R_CH_A: Bar = &[
-    (C1, "X---|----|----|----"),
-    (O, "--x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|--x-|x---|--x-"),
-];
-const R_CH_B: Bar = &[
-    (O, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|--x-|x-x-|----"),
-];
-const R_CH_C: Bar = &[
-    (C2, "X---|----|----|----"),
-    (O, "--x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|--x-|x---|--x-"),
-];
-const R_CH_D: Bar = &[
-    (O, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X-g-"),
-    (K, "x-x-|--x-|x---|----"),
-];
-const R_BIG_FILL: Bar = &[
-    (S, "oxxx|----|----|X-X-"),
-    (T1, "----|xxxx|----|----"),
-    (T2, "----|----|xxxx|----"),
-    (K, "x---|x---|x---|X-X-"),
-];
-const R_BR_A: Bar = &[
-    (C1, "X---|----|----|----"),
-    (T2, "--x-|x-x-|x-x-|x-x-"),
-    (S, "----|----|X---|----"),
-    (K, "x---|----|----|x---"),
-];
-const R_BR_B: Bar = &[
-    (T2, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|----|X---|----"),
-    (K, "x---|---x|----|----"),
-];
-const R_BR_C: Bar = &[
-    (T2, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|----|X---|---g"),
-    (K, "x---|----|---x|x---"),
-];
-const R_BR_D: Bar = &[
-    (T2, "x-x-|x-x-|x-x-|----"),
-    (S, "----|----|X---|--xx"),
-    (K, "x---|----|----|----"),
-];
-const R_DRIVE: Bar = &[(S, "x---|x---|x---|x---"), (K, "x-x-|x-x-|x-x-|x-x-")];
-const R_DRIVE_UP: Bar = &[(S, "o-o-|x-x-|xxxx|XXXX"), (K, "x-x-|x-x-|x-x-|x-x-")];
-const R_SOLO_IN: Bar = &[
-    (C1, "X---|----|----|----"),
-    (R, "--x-|--x-|--x-|--x-"),
-    (B, "----|x---|x---|x---"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|--x-|x-x-|----"),
-];
-const R_SOLO_A: Bar = &[
-    (R, "--x-|--x-|--x-|--x-"),
-    (B, "x---|x---|x---|x---"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|--x-|x---|--x-"),
-];
-const R_SOLO_B: Bar = &[
-    (R, "--x-|--x-|--x-|--x-"),
-    (B, "x---|x---|x---|x---"),
-    (S, "----|X---|----|X--g"),
-    (K, "x-x-|--x-|x-x-|----"),
-];
-const R_STABS: Bar = &[
-    (C1, "X---|----|X---|----"),
-    (C2, "----|X---|----|----"),
-    (S, "X---|X---|X---|----"),
-    (T1, "----|----|----|xx--"),
-    (T2, "----|----|----|--xx"),
-    (K, "X---|X---|X---|----"),
-];
-const R_END: Bar = &[
-    (C1, "X---|----|----|----"),
-    (C2, "X---|----|----|----"),
-    (S, "X---|----|----|----"),
-    (K, "X---|----|----|----"),
-];
-
+/// Iron Sunrise: a 3-3-2 floor-tom call, a riff that stops and answers
+/// itself, crash-ridden choruses, a heavy half-time bridge.
+#[rustfmt::skip]
 fn rock() -> Song {
-    let mut w = Writer::new("Iron Sunrise", "Rock", "Hard Rock", 132.);
-    let intro = w.pattern("Intro", "4/4", &[R_IN_A, R_IN_A, R_IN_B, R_IN_UP]);
-    let riff = w.pattern("Riff", "4/4", &[R_A, R_B, R_C, R_D, R_A, R_B, R_C, R_FILL]);
-    let verse = w.pattern(
-        "Verse",
-        "4/4",
-        &[R_V_START, R_V_B, R_V_A, R_V_C, R_V_A, R_V_B, R_V_A, R_V_UP],
-    );
-    let chorus = w.pattern(
-        "Chorus",
-        "4/4",
-        &[
-            R_CH_A, R_CH_B, R_CH_D, R_CH_B, R_CH_C, R_CH_B, R_CH_D, R_FILL,
-        ],
-    );
-    let riff2 = w.pattern("Riff 2", "4/4", &[R_A, R_B, R_C, R_FILL]);
-    let verse2 = w.pattern(
-        "Verse 2",
-        "4/4",
-        &[
-            R_V_START, R_V2_B, R_V2_A, R_V_C, R_V2_A, R_V2_B, R_V2_A, R_V_UP,
-        ],
-    );
-    let chorus2 = w.pattern(
-        "Chorus 2",
-        "4/4",
-        &[
-            R_CH_A, R_CH_B, R_CH_D, R_CH_B, R_CH_C, R_CH_B, R_CH_D, R_BIG_FILL,
-        ],
-    );
-    let bridge = w.pattern(
-        "Bridge",
-        "4/4",
-        &[
-            R_BR_A, R_BR_B, R_BR_C, R_BR_D, R_BR_A, R_BR_B, R_DRIVE, R_DRIVE_UP,
-        ],
-    );
-    let solo = w.pattern(
-        "Guitar solo",
-        "4/4",
-        &[
-            R_SOLO_IN, R_SOLO_A, R_SOLO_B, R_SOLO_A, R_SOLO_IN, R_SOLO_A, R_SOLO_B, R_FILL,
-        ],
-    );
-    let last = w.pattern(
-        "Last chorus",
-        "4/4",
-        &[
-            R_CH_A, R_CH_B, R_CH_C, R_CH_D, R_CH_A, R_CH_B, R_CH_C, R_BIG_FILL,
-        ],
-    );
-    let outro = w.pattern("Outro", "4/4", &[R_A, R_B, R_C, R_STABS]);
-    let end = w.pattern("Ending", "4/4", &[R_END, REST]);
-    w.play("Intro", intro, 1);
-    w.play("Riff", riff, 1);
-    w.play("Verse 1", verse, 1);
-    w.play("Chorus", chorus, 1);
-    w.play("Riff", riff2, 1);
-    w.play("Verse 2", verse2, 1);
-    w.play("Chorus 2", chorus2, 1);
-    w.play("Bridge", bridge, 1);
-    w.play("Guitar solo", solo, 1);
-    w.play("Last chorus", last, 1);
-    w.play("Outro", outro, 1);
-    w.play("Ending", end, 1);
+    let feel = Feel { kick: 0., snare: 3., cymbals: -2., swing: 0., loose: 3. };
+    let mut w = Writer::new("Iron Sunrise", "Rock", "Hard Rock", 132., feel);
+
+    let i1: Bar = &[(T2, "8--6|--7-|8--6|--7-"), (K, "8---|----|8---|----")];
+    let i2: Bar = &[(T2, "8--6|--7-|8-66|--7-"), (T1, "----|----|----|6---"), (K, "8---|----|8---|----")];
+    let i3: Bar = &[(T2, "8--6|--7-|8--6|--7-"), (S, "----|8---|----|8---"), (K, "8---|--6-|8---|--6-")];
+    let i4: Bar = &[(S, "8---|33--|f---|5678"), (T2, "--7-|--77|--7-|----"), (K, "8---|8---|8---|8---")];
+    w.section("Intro", "4/4", &[i1, i2, i3, i4]);
+
+    // Riff: two bars of drive, a variation, then a stop and an answer.
+    let r0: Bar = &[(C1, "9---|----|----|----"), (SE, "--4-|7-4-|7-4-|7-4-"), (S, "----|9---|----|9---"), (K, "9---|--8-|-8--|--7-")];
+    let r1: Bar = &[(SE, "7-4-|7-4-|7-4-|7-4-"), (S, "----|9---|---2|9---"), (K, "8-7-|---7|--8-|----")];
+    let r2: Bar = &[(SE, "7-4-|7-4-|7-4-|7-4-"), (S, "----|9---|----|9-2-"), (K, "8---|--8-|-8--|---7")];
+    let r3: Bar = &[(C1, "8---|--8-|----|----"), (S, "----|----|8-33|----"), (T1, "----|----|----|77--"), (T2, "----|----|----|--88"), (K, "8---|--8-|----|8---")];
+    let r4: Bar = &[(SE, "7-4-|7-4-|7-4-|7-4-"), (S, "----|9---|--8-|-8--"), (K, "8---|--8-|8---|--8-")];
+    let fill1: Bar = &[(SE, "7-4-|7-4-|----|----"), (S, "----|9---|f-3-|----"), (T1, "----|----|---7|7---"), (T2, "----|----|----|-788"), (K, "8---|--8-|8---|8---")];
+    w.section("Riff", "4/4", &[r0, r1, r2, r3, r0, r1, r4, fill1]);
+
+    // Verse: tight hats, and holes in the kick for the guitar.
+    let v0: Bar = &[(C1, "7---|----|----|----"), (H, "--3-|6-3-|6-3-|6-3-"), (S, "----|8---|----|8---"), (K, "8---|---7|--7-|----")];
+    let v1: Bar = &[(H, "6-3-|6-3-|6-3-|6-3-"), (S, "----|8---|-2--|8---"), (K, "8---|----|7--7|--5-")];
+    let v2: Bar = &[(H, "6-3-|6-3-|6-3-|6-3-"), (S, "----|8--2|----|8---"), (K, "8-6-|---7|--7-|----")];
+    let v3: Bar = &[(H, "6-3-|6-3-|6---|6---"), (O, "----|----|--6-|----"), (S, "----|8---|----|8-22"), (K, "8---|---7|--7-|----")];
+    let v7: Bar = &[(H, "6-3-|6-3-|----|----"), (S, "----|8---|3456|7f--"), (T2, "----|----|----|--88"), (K, "8---|---7|7---|7-7-")];
+    w.section("Verse 1", "4/4", &[v0, v1, v2, v3, v2, v1, v3, v7]);
+
+    // Chorus: riding the crash in quarters.
+    let h0: Bar = &[(C1, "9---|6---|7---|6---"), (S, "----|9---|----|9---"), (K, "9---|--8-|8-8-|----")];
+    let h1: Bar = &[(C1, "7---|6---|7---|6---"), (S, "----|9---|----|9---"), (K, "8--7|--8-|--8-|---7")];
+    let h2: Bar = &[(C1, "7---|6---|7---|6---"), (S, "----|9---|---2|9---"), (K, "8-8-|---7|8---|--8-")];
+    let h3: Bar = &[(C1, "7---|6---|7---|----"), (C2, "----|----|----|--9-"), (S, "----|9---|----|9---"), (K, "8---|--8-|8-8-|--9-")];
+    let h4: Bar = &[(C1, "----|6---|7---|6---"), (S, "----|9---|----|9--2"), (K, "----|--8-|-8--|--7-")];
+    let fill2: Bar = &[(S, "8-33|8---|33--|9-9-"), (T1, "----|--77|----|----"), (T2, "----|----|--88|----"), (C1, "----|----|----|9-9-"), (K, "8---|8---|8---|9-9-")];
+    w.section("Chorus", "4/4", &[h0, h1, h2, h3, h4, h1, h2, fill1]);
+    w.section("Riff 2", "4/4", &[r0, r1, r4, r3]);
+
+    // Verse 2: busier hats and ghosted snare.
+    let x1: Bar = &[(H, "6-3-|6-35|6-3-|6-3-"), (S, "--2-|8---|-2--|8--2"), (K, "8--7|----|--7-|-5--")];
+    let x2: Bar = &[(H, "6-35|6-3-|6-3-|6-35"), (S, "----|8--2|-2-2|8---"), (K, "8---|--7-|7--7|----")];
+    w.section("Verse 2", "4/4", &[v0, x1, x2, v3, x2, x1, v2, v7]);
+    w.section("Chorus 2", "4/4", &[h0, h2, h1, h3, h4, h2, h1, fill2]);
+
+    // Bridge: half time over a floor-tom pulse, then a climb.
+    let b0: Bar = &[(C1, "9---|----|----|----"), (T2, "--4-|6-4-|6-4-|6-46"), (S, "----|----|9---|----"), (K, "9---|---6|----|--7-")];
+    let b1: Bar = &[(T2, "7-4-|6-46|6-4-|6-4-"), (S, "----|----|9---|----"), (K, "8--7|----|--7-|----")];
+    let b2: Bar = &[(T2, "7-4-|6-4-|6-4-|6-4-"), (S, "----|----|9---|---5"), (K, "8---|---6|---7|----")];
+    let b3: Bar = &[(T2, "7-4-|6---|----|----"), (S, "----|----|9--3|3---"), (T1, "----|----|----|-77-"), (K, "8---|----|7---|---7")];
+    let b6: Bar = &[(S, "4-4-|5-5-|5-5-|6-6-"), (T2, "4-4-|5-5-|5-5-|6-6-"), (K, "8---|8---|8---|8---")];
+    let b7: Bar = &[(S, "5566|6677|7788|8899"), (K, "8-8-|8-8-|8-8-|8-8-")];
+    w.section("Bridge", "4/4", &[b0, b1, b2, b3, b1, b2, b6, b7]);
+
+    // Solo: ride bell, moving to the off-beats to lift the second half.
+    let s0: Bar = &[(C1, "9---|----|----|----"), (B, "----|6---|7---|6---"), (R, "--4-|--4-|--4-|--4-"), (S, "----|9---|-2--|9---"), (K, "9--7|--7-|--8-|----")];
+    let s1: Bar = &[(B, "7---|6---|7---|6---"), (R, "--4-|--4-|--4-|--4-"), (S, "----|9---|----|9--2"), (K, "8---|--77|8---|--7-")];
+    let s2: Bar = &[(R, "5---|5---|5---|5---"), (B, "--7-|--7-|--7-|--7-"), (S, "----|9---|--2-|9---"), (K, "8-7-|---7|--8-|---7")];
+    let s3: Bar = &[(R, "6---|6---|----|----"), (S, "----|9---|8-33|8-33"), (T2, "----|----|-7--|-7--"), (K, "8---|--7-|7---|7---")];
+    let s4: Bar = &[(C2, "9---|----|----|----"), (R, "----|5---|5---|5---"), (B, "--7-|--7-|--7-|--7-"), (S, "----|9---|----|9---"), (K, "8---|--77|--8-|---7")];
+    w.section("Guitar solo", "4/4", &[s0, s1, r2, s3, s4, s2, s1, fill2]);
+
+    w.section("Last chorus", "4/4", &[h0, h1, h2, h3, h4, h2, r4, fill2]);
+    let stabs: Bar = &[(C1, "9--9|--9-|----|----"), (S, "9--9|--9-|5678|----"), (T1, "----|----|----|77--"), (T2, "----|----|----|--99"), (K, "9--9|--9-|7---|7---")];
+    let end: Bar = &[(C1, "9---|----|----|----"), (C2, "9---|----|----|----"), (K, "9---|----|----|----")];
+    w.section("Outro", "4/4", &[r0, r1, r4, stabs]);
+    w.section("Ending", "4/4", &[end, REST]);
     w.song
 }
 
-// -------------------------------------------------------- Progressive ----
-// Seven Suns: 7/8 verses grouped 2+2+3, a half-time 4/4 chorus on the
-// ride, a 5/4 bridge grouped 3+2, unison china hits in 3+3+3+3+2+2, and a
-// 7/8 solo section.
-
-const PR_IN_A: Bar = &[(T2, "x-x-|x-x-|x-x-x-"), (K, "x---|----|x-----")];
-const PR_IN_B: Bar = &[
-    (T2, "x-x-|x-x-|x-x-x-"),
-    (T1, "----|x---|----x-"),
-    (K, "x---|--x-|x-----"),
-];
-const PR_V_START: Bar = &[
-    (C1, "X---|----|------"),
-    (H, "--o-|X-o-|X-o-o-"),
-    (S, "----|X---|----X-"),
-    (K, "x---|--x-|x-----"),
-];
-const PR_V_A: Bar = &[
-    (H, "X-o-|X-o-|X-o-o-"),
-    (S, "----|X---|----X-"),
-    (K, "x---|--x-|x-----"),
-];
-const PR_V_B: Bar = &[
-    (H, "X-o-|X-o-|X-o-o-"),
-    (S, "----|X---|----X-"),
-    (K, "x-x-|--x-|x-x---"),
-];
-const PR_V_C: Bar = &[
-    (H, "X-o-|X-o-|X-o---"),
-    (O, "----|----|----o-"),
-    (S, "----|X---|--g-X-"),
-    (K, "x---|--x-|x-----"),
-];
-const PR_V_FILL: Bar = &[
-    (H, "X-o-|X-o-|------"),
-    (S, "----|X---|xx----"),
-    (T1, "----|----|--xx--"),
-    (T2, "----|----|----xx"),
-    (K, "x---|--x-|------"),
-];
-const PR_RIDE_IN: Bar = &[
-    (C1, "X---|----|------"),
-    (R, "--x-|x-x-|x-x-x-"),
-    (B, "----|x---|x-----"),
-    (S, "----|X--g|----X-"),
-    (K, "x---|--x-|x-x---"),
-];
-const PR_RIDE_A: Bar = &[
-    (R, "x-x-|x-x-|x-x-x-"),
-    (B, "x---|x---|x-----"),
-    (S, "----|X--g|----X-"),
-    (K, "x---|--x-|x-x---"),
-];
-const PR_RIDE_B: Bar = &[
-    (R, "x-x-|x-x-|x-x-x-"),
-    (B, "x---|x---|x-----"),
-    (S, "--g-|X---|-g--X-"),
-    (K, "x-x-|----|x-----"),
-];
-const PR_CH_A: Bar = &[
-    (C1, "X---|----|----|----"),
-    (R, "--x-|x-x-|x-x-|x-x-"),
-    (S, "----|----|X---|----"),
-    (K, "x--x|--x-|----|--x-"),
-];
-const PR_CH_B: Bar = &[
-    (R, "x-x-|x-x-|x-x-|x-x-"),
-    (B, "x---|----|x---|----"),
-    (S, "----|----|X---|---g"),
-    (K, "x---|--x-|-x--|----"),
-];
-const PR_CH_C: Bar = &[
-    (C2, "X---|----|----|----"),
-    (R, "--x-|x-x-|x-x-|x-x-"),
-    (S, "----|----|X---|----"),
-    (K, "x--x|--x-|----|-xx-"),
-];
-const PR_CH_D: Bar = &[
-    (R, "x-x-|x-x-|x-x-|x---"),
-    (SP, "----|----|----|--x-"),
-    (S, "----|----|X---|--g-"),
-    (K, "x---|--x-|-x--|----"),
-];
-const PR_CH_FILL: Bar = &[
-    (R, "x-x-|x-x-|----|----"),
-    (S, "----|----|x-xx|----"),
-    (T1, "----|----|----|xx--"),
-    (T2, "----|----|----|--xx"),
-    (K, "x---|--x-|----|----"),
-];
-const PR_BR_A: Bar = &[
-    (C1, "X---|----|----|----|----"),
-    (R, "--x-|x-x-|x-x-|x-x-|x-x-"),
-    (B, "----|----|----|x---|----"),
-    (S, "----|----|X---|----|X---"),
-    (K, "x---|--x-|----|x---|----"),
-];
-const PR_BR_B: Bar = &[
-    (R, "x-x-|x-x-|x-x-|x-x-|x-x-"),
-    (B, "x---|----|----|x---|----"),
-    (S, "----|----|X---|----|X--g"),
-    (K, "x---|--x-|--x-|x---|--x-"),
-];
-const PR_BR_C: Bar = &[
-    (R, "x-x-|x-x-|x-x-|x-x-|x-x-"),
-    (B, "x---|----|----|x---|----"),
-    (S, "----|----|X---|----|X---"),
-    (K, "x-x-|----|--x-|x-x-|----"),
-];
-const PR_BR_FILL: Bar = &[
-    (R, "x-x-|x-x-|x-x-|----|----"),
-    (S, "----|----|X---|x-xx|----"),
-    (T1, "----|----|----|----|xx--"),
-    (T2, "----|----|----|----|--xx"),
-    (K, "x---|--x-|----|x---|----"),
-];
-const PR_HITS: Bar = &[
-    (CH, "X--X|--X-|-X--|X-X-"),
-    (K, "X--X|--X-|-X--|----"),
-    (S, "----|----|----|X-X-"),
-];
-const PR_HITS_UP: Bar = &[(S, "oooo|xxxx|xxxx|XXXX"), (K, "x---|x---|x---|x---")];
-const PR_END: Bar = &[
-    (C1, "X---|----|----|----"),
-    (CH, "X---|----|----|----"),
-    (S, "X---|----|----|----"),
-    (K, "X---|----|----|----"),
-];
-
+/// Seven Suns: 7/8 verses counted 2+2+3 with a linear answer bar, a
+/// half-time 4/4 chorus, a melodic 5/4 bridge, china hits in threes, and a
+/// solo where the ride plays threes across the bar.
+#[rustfmt::skip]
 fn progressive() -> Song {
-    let mut w = Writer::new("Seven Suns", "Progressive", "Progressive 7/8", 138.);
-    let intro = w.pattern("Intro", "7/8", &[PR_IN_A, PR_IN_A, PR_IN_B, PR_V_FILL]);
-    let verse = w.pattern(
-        "Verse",
-        "7/8",
-        &[
-            PR_V_START, PR_V_B, PR_V_A, PR_V_C, PR_V_A, PR_V_B, PR_V_A, PR_V_FILL,
-        ],
-    );
-    let chorus = w.pattern(
-        "Chorus",
-        "4/4",
-        &[
-            PR_CH_A, PR_CH_B, PR_CH_C, PR_CH_D, PR_CH_A, PR_CH_B, PR_CH_C, PR_CH_FILL,
-        ],
-    );
-    let verse2 = w.pattern(
-        "Verse 2",
-        "7/8",
-        &[
-            PR_RIDE_IN, PR_RIDE_B, PR_RIDE_A, PR_V_C, PR_RIDE_A, PR_RIDE_B, PR_RIDE_A, PR_V_FILL,
-        ],
-    );
-    let bridge = w.pattern(
-        "Bridge",
-        "5/4",
-        &[
-            PR_BR_A, PR_BR_B, PR_BR_C, PR_BR_B, PR_BR_A, PR_BR_B, PR_BR_C, PR_BR_FILL,
-        ],
-    );
-    let hits = w.pattern("Unison", "4/4", &[PR_HITS, PR_HITS, PR_HITS, PR_HITS_UP]);
-    let solo = w.pattern(
-        "Solo",
-        "7/8",
-        &[
-            PR_RIDE_IN, PR_RIDE_A, PR_RIDE_B, PR_RIDE_A, PR_RIDE_B, PR_RIDE_A, PR_RIDE_B, PR_V_C,
-            PR_RIDE_IN, PR_RIDE_B, PR_RIDE_A, PR_RIDE_B, PR_RIDE_A, PR_RIDE_B, PR_RIDE_A,
-            PR_V_FILL,
-        ],
-    );
-    let end = w.pattern("Ending", "4/4", &[PR_END, REST]);
-    w.play("Intro", intro, 1);
-    w.play("Verse 1", verse, 1);
-    w.play("Chorus", chorus, 1);
-    w.play("Verse 2", verse2, 1);
-    w.play("Chorus", chorus, 1);
-    w.play("Bridge in 5", bridge, 1);
-    w.play("Unison hits", hits, 1);
-    w.play("Solo", solo, 1);
-    w.play("Last chorus", chorus, 2);
-    w.play("Ending", end, 1);
+    let feel = Feel { kick: 0., snare: 2., cymbals: -1., swing: 0., loose: 2. };
+    let mut w = Writer::new("Seven Suns", "Progressive", "Progressive 7/8", 138., feel);
+
+    let i1: Bar = &[(T2, "7-4-|6-4-|6-4-5-"), (K, "8---|----|7-----")];
+    let i2: Bar = &[(T2, "7-4-|--4-|6-4---"), (T1, "----|6---|----6-"), (K, "8---|--6-|7-----")];
+    let i3: Bar = &[(T2, "7-44|--4-|6-44--"), (T1, "----|6---|----66"), (K, "8---|--6-|7--6--")];
+    let vfill: Bar = &[(H, "6-3-|6---|------"), (S, "----|8-33|7-----"), (T1, "----|----|-77---"), (T2, "----|----|---788"), (K, "8---|--7-|7--7--")];
+    w.section("Intro", "7/8", &[i1, i2, i3, vfill]);
+
+    let v0: Bar = &[(C1, "8---|----|------"), (H, "--3-|6-3-|6-3-5-"), (S, "----|8---|----8-"), (K, "8---|--7-|7-----")];
+    let v1: Bar = &[(H, "6-3-|6-34|6-3-5-"), (S, "---2|8---|-2--8-"), (K, "8--7|----|7--7--")];
+    let v2: Bar = &[(H, "6-3-|6-3-|6-3-5-"), (S, "----|8--2|----8-"), (K, "8---|---7|7-7---")];
+    // Linear: no two limbs together.
+    let v3: Bar = &[(H, "-63-|-6-3|-6----"), (S, "----|8---|--2-8-"), (K, "8--7|--7-|7--7-7")];
+    let v5: Bar = &[(H, "6-3-|6-3-|6-3---"), (O, "----|----|----5-"), (S, "----|8---|-2--8-"), (K, "8-7-|---7|7-----")];
+    w.section("Verse 1", "7/8", &[v0, v1, v2, v3, v2, v1, v5, vfill]);
+
+    let c0: Bar = &[(C1, "9---|----|----|----"), (R, "----|6-4-|6-4-|6-4-"), (S, "----|----|9---|----"), (K, "9--8|--8-|---7|--7-")];
+    let c1: Bar = &[(B, "7--7|--7-|----|7---"), (R, "----|----|6-4-|--4-"), (S, "----|---2|9---|-2-2"), (K, "8---|--8-|-7--|--7-")];
+    let c2: Bar = &[(C2, "8---|----|----|----"), (R, "--4-|6-4-|6-4-|6-4-"), (S, "----|----|9--2|----"), (K, "8--8|--8-|----|-88-")];
+    let c3: Bar = &[(R, "6-4-|6-4-|6---|----"), (SP, "----|----|----|--6-"), (S, "----|----|9-33|7---"), (K, "8---|--8-|-7--|--8-")];
+    let cfill: Bar = &[(R, "6-4-|6-4-|----|----"), (S, "----|----|9-66|----"), (T1, "----|----|----|766-"), (T2, "----|----|----|---8"), (K, "8---|--8-|-7--|7---")];
+    w.section("Chorus", "4/4", &[c0, c1, c2, c3, c0, c1, c2, cfill]);
+
+    let q0: Bar = &[(C2, "7---|----|------"), (R, "--4-|--4-|--4-4-"), (B, "----|7---|7-----"), (S, "----|8--2|----8-"), (K, "8---|--7-|7-7---")];
+    let q1: Bar = &[(B, "7---|7---|7-----"), (R, "--4-|--4-|--4-4-"), (S, "----|8--2|-2--8-"), (K, "8--7|---7|--7--7")];
+    let q2: Bar = &[(B, "7---|7---|7-----"), (R, "--4-|--4-|--4-4-"), (S, "--2-|8---|-2--8-"), (K, "8---|--7-|7-7---")];
+    // The ride and kick in threes over the seven.
+    let q3: Bar = &[(R, "6--6|--6-|-6--6-"), (S, "----|8--2|----8-"), (K, "8--8|--8-|-8----")];
+    w.section("Verse 2", "7/8", &[q0, q1, v3, q3, q2, q1, v3, vfill]);
+    w.section("Chorus 2", "4/4", &[c0, c2, c1, c3, c0, c2, c1, cfill]);
+
+    // Bridge in five, 3+2: a ride groove answered by a tom melody.
+    let b0: Bar = &[(C1, "8---|----|----|----|----"), (R, "--4-|6-4-|6-4-|--4-|6-4-"), (B, "----|----|----|7---|----"), (S, "----|----|8---|----|8---"), (K, "8---|--7-|----|7---|--5-")];
+    let b1: Bar = &[(R, "6-4-|6-4-|6-4-|--4-|6-4-"), (B, "----|----|----|7---|----"), (S, "---2|-2--|8--2|----|8-2-"), (K, "8--7|----|--7-|7---|----")];
+    let b2: Bar = &[(F, "4---|4---|4---|4---|4---"), (T1, "----|6---|----|--6-|----"), (T2, "--6-|--6-|--5-|6---|--66"), (S, "----|----|8---|----|8---"), (K, "8---|----|7---|----|7---")];
+    let b3: Bar = &[(F, "4---|4---|4---|4---|4---"), (T1, "--5-|6-6-|----|6---|----"), (T2, "----|----|--6-|--6-|--5-"), (S, "----|----|8---|----|8---"), (K, "8---|--6-|----|7---|----")];
+    let bfill: Bar = &[(R, "6-4-|6-4-|6---|----|----"), (S, "----|----|8---|7-33|----"), (T1, "----|----|----|-7--|77--"), (T2, "----|----|----|----|--88"), (K, "8---|--7-|----|7---|7---")];
+    w.section("Bridge in 5", "5/4", &[b0, b1, b2, b1, b0, b3, b2, bfill]);
+
+    // Unison hits, 3+3+3+3+2+2, with ghost notes filling the gaps.
+    let u1: Bar = &[(CH, "9--9|--9-|-9--|9-9-"), (K, "9--9|--9-|-9--|9-9-")];
+    let u2: Bar = &[(CH, "9--9|--9-|-9--|9-9-"), (K, "9--9|--9-|-9--|9-9-"), (S, "-22-|22-2|2-22|-2-2")];
+    let u3: Bar = &[(CH, "9--9|--9-|-9--|----"), (K, "9--9|--9-|-9--|7-7-"), (S, "-33-|33-3|3-33|7f78")];
+    let u4: Bar = &[(CH, "9--9|--9-|----|----"), (K, "9--9|--9-|7---|7---"), (S, "-22-|22-2|5566|7789")];
+    w.section("Unison hits", "4/4", &[u1, u2, u3, u4]);
+    w.section("Solo", "7/8", &[q0, q1, q2, q3, q1, q2, v3, vfill, q0, q2, q3, q1, v5, q3, v3, vfill]);
+
+    // Last chorus: half time once more, then the backbeat doubles up.
+    let z0: Bar = &[(C1, "9---|6---|7---|6---"), (S, "----|9---|----|9---"), (K, "9--8|--8-|--88|--8-")];
+    let z1: Bar = &[(C1, "7---|6---|7---|6---"), (S, "----|9---|----|9--2"), (K, "8-88|--8-|8--8|--7-")];
+    let z2: Bar = &[(C1, "7---|6---|7---|----"), (CH, "----|----|----|--9-"), (S, "----|9---|-2--|9---"), (K, "8--8|--8-|--8-|--9-")];
+    w.section("Last chorus", "4/4", &[c0, c1, c2, c3, c0, c2, c1, cfill, z0, z1, z0, z2, z1, z0, z1, u4]);
+    let end: Bar = &[(C1, "9---|----|----|----"), (CH, "9---|----|----|----"), (K, "9---|----|----|----")];
+    w.section("Ending", "4/4", &[end, REST]);
     w.song
 }
 
-// --------------------------------------------------------------- Funk ----
-// Sunup Strut: accented sixteenth hats, ghost notes between the
-// backbeats, open-hat barks, a cowbell chorus and an open drum break.
-
-const FK_IN: Bar = &[(H, "Xoxo|Xoxo|Xoxo|Xoxo"), (K, "x---|----|x---|----")];
-const FK_A: Bar = &[
-    (H, "Xoxo|Xoxo|Xoxo|Xoxo"),
-    (S, "---g|X--g|-g--|X-g-"),
-    (K, "x-x-|---x|--x-|----"),
-];
-const FK_B: Bar = &[
-    (H, "Xoxo|Xoxo|Xoxo|Xo--"),
-    (O, "----|----|----|--o-"),
-    (S, "---g|X--g|-g--|X---"),
-    (K, "x---|--x-|--x-|-x--"),
-];
-const FK_C: Bar = &[
-    (H, "Xoxo|Xoxo|Xoxo|Xoxo"),
-    (S, "-g-g|X--g|-g-g|X--g"),
-    (K, "x-x-|----|x-x-|---x"),
-];
-const FK_D: Bar = &[
-    (H, "Xoxo|Xo--|Xoxo|Xo--"),
-    (O, "----|--o-|----|--o-"),
-    (S, "---g|X--g|-g--|X---"),
-    (K, "x-x-|---x|--x-|----"),
-];
-const FK_A2: Bar = &[
-    (H, "Xoxo|Xoxo|Xoxo|Xoxo"),
-    (S, "---g|X--g|-g-g|X-g-"),
-    (K, "x-xx|---x|--x-|-x--"),
-];
-const FK_FILL: Bar = &[
-    (H, "Xoxo|Xoxo|----|----"),
-    (S, "---g|X--g|x--x|-x-X"),
-    (T1, "----|----|-x--|x---"),
-    (T2, "----|----|--x-|--x-"),
-    (K, "x-x-|---x|----|----"),
-];
-const FK_CH_A: Bar = &[
-    (C1, "X---|----|----|----"),
-    (H, "--xo|Xoxo|Xoxo|Xoxo"),
-    (S, "---g|X--g|-g-g|X--g"),
-    (K, "x--x|--x-|x--x|--x-"),
-];
-const FK_CH_B: Bar = &[
-    (H, "x---|x---|x---|x---"),
-    (O, "--o-|--o-|--o-|--o-"),
-    (S, "---g|X--g|-g--|X--g"),
-    (K, "x---|--x-|x-x-|---x"),
-];
-const FK_CH_C: Bar = &[
-    (H, "x---|x---|x---|x---"),
-    (O, "--o-|--o-|--o-|--o-"),
-    (S, "-g-g|X--g|-g--|X-g-"),
-    (K, "x--x|--x-|--x-|-x--"),
-];
-const FK_CH_D: Bar = &[
-    (H, "x---|x---|x---|x---"),
-    (O, "--o-|--o-|--o-|--o-"),
-    (CB, "x---|x---|x---|x---"),
-    (S, "---g|X--g|-g--|X--g"),
-    (K, "x---|--x-|x-x-|---x"),
-];
-const FK_CH_E: Bar = &[
-    (C2, "X---|----|----|----"),
-    (H, "--xo|Xoxo|Xoxo|Xoxo"),
-    (S, "---g|X--g|-g-g|X--g"),
-    (K, "x--x|--x-|x--x|--x-"),
-];
-const FK_BREAK_A: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x-o-"),
-    (S, "----|X--g|-g--|X--g"),
-    (K, "x-x-|----|--xx|----"),
-];
-const FK_BREAK_B: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|X--g|-g-X|--g-"),
-    (K, "x-x-|----|--x-|-x--"),
-];
-const FK_DOWN_A: Bar = &[
-    (H, "x---|x---|x---|x---"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|----|--x-|----"),
-];
-const FK_DOWN_B: Bar = &[
-    (H, "x-x-|x-x-|x-x-|x-x-"),
-    (S, "----|X---|----|X---"),
-    (K, "x---|--x-|--x-|----"),
-];
-const FK_DOWN_C: Bar = &[
-    (H, "Xoxo|Xoxo|Xoxo|Xoxo"),
-    (S, "----|X--g|----|X---"),
-    (K, "x---|--x-|--x-|----"),
-];
-const FK_HITS: Bar = &[
-    (H, "Xoxo|Xoxo|----|----"),
-    (C1, "----|----|--X-|----"),
-    (S, "---g|X--g|--X-|----"),
-    (K, "x-x-|---x|--X-|----"),
-];
-const FK_END: Bar = &[
-    (C1, "X---|----|----|----"),
-    (S, "X---|----|----|----"),
-    (K, "X---|----|----|----"),
-];
-
+/// Sunup Strut: lightly swung 16ths, whispered ghost notes, backbeats that
+/// slip off the beat every other bar, and a break built on displacement.
+#[rustfmt::skip]
 fn funk() -> Song {
-    let mut w = Writer::new("Sunup Strut", "Funk", "Funk", 98.);
-    let intro = w.pattern("Intro", "4/4", &[FK_IN, FK_A, FK_C, FK_FILL]);
-    let verse = w.pattern(
-        "Verse",
-        "4/4",
-        &[FK_A, FK_B, FK_C, FK_D, FK_A, FK_B, FK_C, FK_FILL],
-    );
-    let chorus = w.pattern(
-        "Chorus",
-        "4/4",
-        &[
-            FK_CH_A, FK_CH_B, FK_CH_C, FK_CH_D, FK_CH_E, FK_CH_B, FK_CH_C, FK_FILL,
-        ],
-    );
-    let verse2 = w.pattern(
-        "Verse 2",
-        "4/4",
-        &[FK_A2, FK_B, FK_C, FK_D, FK_A2, FK_B, FK_C, FK_FILL],
-    );
-    let brk = w.pattern(
-        "Drum break",
-        "4/4",
-        &[
-            FK_BREAK_A, FK_BREAK_B, FK_BREAK_A, FK_BREAK_B, FK_DOWN_A, FK_DOWN_B, FK_DOWN_C,
-            FK_FILL,
-        ],
-    );
-    let last = w.pattern(
-        "Last chorus",
-        "4/4",
-        &[
-            FK_CH_A, FK_CH_B, FK_CH_E, FK_CH_D, FK_CH_A, FK_CH_B, FK_CH_E, FK_FILL,
-        ],
-    );
-    let outro = w.pattern("Outro", "4/4", &[FK_A, FK_B, FK_C, FK_HITS]);
-    let end = w.pattern("Ending", "4/4", &[FK_END, REST]);
-    w.play("Intro", intro, 1);
-    w.play("Verse 1", verse, 1);
-    w.play("Chorus", chorus, 1);
-    w.play("Verse 2", verse2, 1);
-    w.play("Chorus", chorus, 1);
-    w.play("Drum break", brk, 1);
-    w.play("Last chorus", last, 1);
-    w.play("Outro", outro, 1);
-    w.play("Ending", end, 1);
+    let feel = Feel { kick: 0., snare: 6., cymbals: 0., swing: 11., loose: 3. };
+    let mut w = Writer::new("Sunup Strut", "Funk", "Funk", 98., feel);
+
+    let i1: Bar = &[(H, "6343|5343|6343|5343"), (K, "8--7|----|--8-|----")];
+    let a: Bar = &[(H, "6343|5343|6343|5343"), (S, "----|9--2|-2--|9--2"), (K, "8--7|----|--8-|-7--")];
+    // The second backbeat lands a 16th late, the hat barks after it.
+    let b: Bar = &[(H, "6343|5343|6343|5---"), (O, "----|----|----|--6-"), (S, "----|9--2|-2-2|-9--"), (K, "8-7-|---7|--8-|8---")];
+    let c: Bar = &[(H, "6-43|5-43|6-43|5-43"), (S, "--2-|9--2|-2-2|9---"), (K, "8--7|--7-|---7|--7-")];
+    let d: Bar = &[(H, "6-4-|5-4-|6-4-|5---"), (S, "----|9-2-|2-9-|-2-9"), (K, "8---|---7|-7--|7---")];
+    let fill1: Bar = &[(H, "6343|5343|----|----"), (S, "----|9--2|7--7|---8"), (T1, "----|----|-6--|6---"), (T2, "----|----|----|-7--"), (K, "8--7|----|--8-|--8-")];
+    // A fill that is mostly a gap: flam, breath, open hat.
+    let fill2: Bar = &[(H, "6343|5343|6343|----"), (O, "----|----|----|---7"), (S, "----|9--2|-2-2|f---"), (K, "8--7|----|--8-|---8")];
+    w.section("Intro", "4/4", &[i1, a, b, fill2]);
+    w.section("Verse 1", "4/4", &[a, b, c, d, a, b, c, fill1]);
+
+    // Chorus: off-beat open hats traded with a cowbell line.
+    let h0: Bar = &[(C1, "8---|----|----|----"), (O, "--6-|--6-|--6-|--6-"), (H, "----|6---|6---|6---"), (S, "----|9--2|-2--|9---"), (K, "8---|--7-|-8--|--7-")];
+    let h1: Bar = &[(O, "--6-|--6-|--6-|--6-"), (H, "6---|6---|6---|6---"), (S, "---2|9--2|-2-2|9--2"), (K, "8--7|---7|--8-|---7")];
+    let h2: Bar = &[(CB, "7--5|--6-|7--5|--6-"), (F, "--4-|--4-|--4-|--4-"), (S, "----|9--2|-2--|9---"), (K, "8---|--7-|-8--|--7-")];
+    let h3: Bar = &[(H, "6343|5---|----|----"), (C1, "----|----|--8-|-8--"), (S, "----|9--2|--8-|-8--"), (K, "8--7|----|--9-|-9--")];
+    let h4: Bar = &[(CB, "7--5|--6-|-5-7|--5-"), (F, "--4-|--4-|--4-|--4-"), (S, "---2|9---|2--2|9---"), (K, "8--7|----|--8-|-7--")];
+    w.section("Chorus", "4/4", &[h0, h1, h2, h3, h0, h1, h4, fill2]);
+
+    let e1: Bar = &[(H, "6-43|5-43|6-43|5-43"), (S, "-2-2|9--2|-2-2|9-2-"), (K, "8-78|----|--8-|-7--")];
+    let e2: Bar = &[(H, "6343|5-43|6343|5---"), (O, "----|----|----|--6-"), (S, "--2-|9--2|2--9|-2--"), (K, "8--7|--7-|-8--|7---")];
+    w.section("Verse 2", "4/4", &[e1, b, c, e2, a, d, e1, fill1]);
+    w.section("Chorus 2", "4/4", &[h0, h1, h2, h3, h0, h4, h1, fill1]);
+
+    // Break: displaced backbeats, a tom answer, a stop, and back from nothing.
+    let k1: Bar = &[(H, "6-4-|6-4-|6-4-|6-4-"), (S, "---2|-9-2|2--9|-22-"), (K, "8-8-|---7|-88-|----")];
+    let k2: Bar = &[(H, "6-4-|6-4-|6-4-|6---"), (S, "---2|9---|-2-9|--92"), (K, "8---|--8-|8-7-|----")];
+    let k3: Bar = &[(F, "4---|4---|4---|4---"), (T1, "----|--6-|----|-6--"), (T2, "--7-|---7|--7-|--77"), (S, "----|9---|----|9---"), (K, "8---|----|8--7|----")];
+    let k4: Bar = &[(F, "----|4---|4---|4---"), (C2, "8---|----|----|----"), (S, "9---|----|----|---2"), (K, "9---|----|----|----")];
+    let d1: Bar = &[(F, "--4-|--4-|--4-|--4-"), (X, "----|6---|----|6---"), (K, "7---|----|--7-|----")];
+    let d2: Bar = &[(H, "3-2-|3-2-|3-2-|3-23"), (X, "----|6---|---4|6---"), (K, "7--5|----|--7-|-5--")];
+    let d3: Bar = &[(H, "5343|5343|6343|6343"), (S, "----|7--2|-2--|7--2"), (K, "8--7|----|--8-|-7--")];
+    let d4: Bar = &[(S, "2233|4455|5667|78--"), (T2, "----|----|----|--89"), (K, "8---|8---|8---|8---")];
+    w.section("Drum break", "4/4", &[k1, k2, k3, k4, d1, d2, d3, d4]);
+    w.section("Last chorus", "4/4", &[h0, h1, h2, h3, h0, h2, h4, fill1]);
+
+    let hits: Bar = &[(H, "6343|5---|----|----"), (C1, "----|--8-|-8--|8---"), (S, "----|9---|-8--|8---"), (K, "8--7|--9-|-9--|9---")];
+    let end: Bar = &[(C1, "9---|----|----|----"), (S, "9---|----|----|----"), (K, "9---|----|----|----")];
+    w.section("Outro", "4/4", &[a, c, e2, hits]);
+    w.section("Ending", "4/4", &[end, REST]);
     w.song
 }
 
-// --------------------------------------------------------------- Jazz ----
-// Blue Hour Swing: a 32-bar AABA tune in swing (triplet grid). Spang-a-lang
-// ride, hi-hat foot on 2 and 4, feathered bass drum, snare comping that
-// changes every bar, the bridge on closed hats, then solos, trading fours
-// with drum breaks, the head again and a tag ending.
-
-const RIDE: &str = "o--|x-o|o--|x-o";
-const FOOT: &str = "---|x--|---|x--";
-const FEATHER: &str = "q--|q--|q--|q--";
-
-const J_TIME: Bar = &[(R, RIDE), (F, FOOT), (K, FEATHER)];
-const J_C1: Bar = &[(R, RIDE), (F, FOOT), (K, FEATHER), (S, "---|--g|---|---")];
-const J_C2: Bar = &[(R, RIDE), (F, FOOT), (K, FEATHER), (S, "---|---|--g|---")];
-const J_C3: Bar = &[(R, RIDE), (F, FOOT), (K, FEATHER), (S, "--g|---|---|--o")];
-const J_C4: Bar = &[
-    (R, RIDE),
-    (F, FOOT),
-    (K, "q--|q--|q--|q-x"),
-    (S, "---|--g|---|---"),
-];
-const J_C5: Bar = &[(R, RIDE), (F, FOOT), (K, FEATHER), (S, "---|---|---|o-o")];
-const J_C6: Bar = &[(R, RIDE), (F, FOOT), (K, FEATHER), (S, "--g|--g|---|---")];
-const J_TURN: Bar = &[
-    (R, RIDE),
-    (F, FOOT),
-    (K, "q--|q--|q--|---"),
-    (S, "---|---|--o|x-x"),
-];
-const J_IN: Bar = &[
-    (C1, "x--|---|---|---"),
-    (R, "---|x-o|o--|x-o"),
-    (F, FOOT),
-    (K, "x--|q--|q--|q--"),
-];
-const J_HAT_IN: Bar = &[
-    (C1, "x--|---|---|---"),
-    (H, "---|x-o|o--|x-o"),
-    (K, "x--|q--|q--|q--"),
-];
-const J_HAT_A: Bar = &[(H, RIDE), (K, FEATHER), (S, "---|---|---|--g")];
-const J_HAT_B: Bar = &[(H, RIDE), (K, FEATHER), (S, "---|--g|---|--g")];
-const J_FILL: Bar = &[
-    (R, "o--|x-o|---|---"),
-    (F, "---|x--|---|---"),
-    (S, "---|---|xox|---"),
-    (T1, "---|---|---|xo-"),
-    (T2, "---|---|---|--x"),
-    (K, "q--|q--|---|---"),
-];
-const J_SOLO_1: Bar = &[(S, "X-o|o-x|-o-|x-o"), (K, "---|---|x--|---"), (F, FOOT)];
-const J_SOLO_2: Bar = &[
-    (S, "---|---|x-o|---"),
-    (T1, "x-o|o--|---|---"),
-    (T2, "---|---|---|x-x"),
-    (K, "---|x--|---|--x"),
-    (F, FOOT),
-];
-const J_SOLO_3: Bar = &[
-    (S, "xox|xox|---|---"),
-    (T2, "---|---|x-x|x--"),
-    (K, "---|---|---|x--"),
-    (F, FOOT),
-];
-const J_SOLO_4: Bar = &[
-    (S, "x-x|x-x|xox|---"),
-    (T1, "---|---|---|xo-"),
-    (T2, "---|---|---|--x"),
-    (F, FOOT),
-];
-const J_TAG: Bar = &[(R, RIDE), (F, FOOT), (K, FEATHER), (S, "---|---|---|x-x")];
-const J_END: Bar = &[
-    (C1, "X--|---|---|---"),
-    (S, "X--|---|---|---"),
-    (K, "X--|---|---|---"),
-];
-
+/// Blue Hour Swing: a 32-bar AABA tune. The ride phrase itself keeps
+/// changing, the bass drum is feathered, snare and kick comp in
+/// conversation, the band figure returns in bar 4 of every A, and the
+/// traded fours develop a motif.
+#[rustfmt::skip]
 fn jazz() -> Song {
-    let mut w = Writer::new("Blue Hour Swing", "Jazz", "Jazz Swing", 168.);
-    let intro = w.pattern("Intro", "4/4", &[J_TIME, J_C1, J_C2, J_FILL]);
-    let head_a = w.pattern(
-        "Head A",
-        "4/4",
-        &[
-            J_IN, J_C1, J_TIME, J_C2, J_TIME, J_C3, J_C1, J_TURN, // A1
-            J_TIME, J_C2, J_C1, J_C5, J_TIME, J_C6, J_C1, J_FILL, // A2
-        ],
-    );
-    let head_b = w.pattern(
-        "Head B",
-        "4/4",
-        &[
-            J_HAT_IN, J_HAT_B, J_HAT_A, J_HAT_B, J_HAT_A, J_HAT_B, J_HAT_A, J_FILL, // B
-            J_IN, J_C1, J_C2, J_C3, J_TIME, J_C5, J_C1, J_TURN, // A3
-        ],
-    );
-    let solo_1 = w.pattern(
-        "Solo 1",
-        "4/4",
-        &[
-            J_IN, J_C3, J_C4, J_C2, J_C6, J_C4, J_C5, J_TURN, //
-            J_C1, J_C4, J_C3, J_C5, J_C2, J_C4, J_C6, J_FILL,
-        ],
-    );
-    let solo_2 = w.pattern(
-        "Solo 2",
-        "4/4",
-        &[
-            J_IN, J_C4, J_C6, J_C3, J_C4, J_C5, J_C2, J_TURN, //
-            J_IN, J_C2, J_C4, J_C3, J_C5, J_C4, J_C6, J_FILL,
-        ],
-    );
-    let solo_3 = w.pattern(
-        "Solo 3",
-        "4/4",
-        &[
-            J_IN, J_C6, J_C4, J_C5, J_C3, J_C4, J_C1, J_TURN, //
-            J_C2, J_C5, J_C4, J_C6, J_C3, J_C4, J_C2, J_FILL,
-        ],
-    );
-    let solo_4 = w.pattern(
-        "Solo 4",
-        "4/4",
-        &[
-            J_IN, J_C4, J_C2, J_C4, J_C6, J_C4, J_C3, J_TURN, //
-            J_IN, J_C5, J_C4, J_C2, J_C4, J_C6, J_C4, J_FILL,
-        ],
-    );
-    let fours = w.pattern(
-        "Trading fours",
-        "4/4",
-        &[
-            J_IN, J_C4, J_C2, J_TURN, J_SOLO_1, J_SOLO_2, J_SOLO_3, J_SOLO_4, //
-            J_IN, J_C3, J_C4, J_TURN, J_SOLO_2, J_SOLO_3, J_SOLO_1, J_SOLO_4,
-        ],
-    );
-    let end = w.pattern("Ending", "4/4", &[J_TAG, J_END, REST]);
-    w.play("Intro", intro, 1);
-    w.play("Head A A", head_a, 1);
-    w.play("Head B A", head_b, 1);
-    w.play("Solo chorus 1", solo_1, 1);
-    w.play("Solo chorus 1", solo_2, 1);
-    w.play("Solo chorus 2", solo_3, 1);
-    w.play("Solo chorus 2", solo_4, 1);
-    w.play("Trading fours", fours, 1);
-    w.play("Head out A A", head_a, 1);
-    w.play("Head out B A", head_b, 1);
-    w.play("Ending", end, 1);
+    let feel = Feel { kick: 3., snare: 6., cymbals: -3., swing: 0., loose: 5. };
+    let mut w = Writer::new("Blue Hour Swing", "Jazz", "Jazz Swing", 168., feel);
+
+    let t1: Bar = &[(R, "4--|4-3|4--|4-3"), (F, "---|4--|---|4--"), (K, "1--|1--|1--|1--")];
+    let t2: Bar = &[(R, "4--|4--|4-3|4--"), (F, "---|4--|---|4--"), (K, "1--|1--|1--|1--"), (S, "---|--3|---|---")];
+    let t3: Bar = &[(R, "4--|4-3|4--|4-3"), (F, "---|4--|---|4--"), (K, "1--|1--|1--|1-4"), (S, "---|---|--4|---")];
+    let t4: Bar = &[(R, "4-3|4--|4--|4-3"), (F, "---|4--|---|4--"), (K, "1--|1--|1--|1--"), (S, "---|-2-|---|--4")];
+    let t5: Bar = &[(R, "4--|4-3|4-3|4--"), (F, "---|4--|---|4--"), (K, "1--|1-5|---|1--"), (S, "---|---|---|--3")];
+    let t6: Bar = &[(R, "4--|4--|4--|4--"), (F, "---|4--|---|4--"), (K, "1--|--4|1--|--4"), (S, "-23|---|-23|---")];
+    let t7: Bar = &[(R, "4--|4-3|4--|4-3"), (F, "---|4--|---|4--"), (K, "1--|1--|--5|---"), (S, "---|--4|---|---")];
+    let top: Bar = &[(C1, "4--|---|---|---"), (R, "---|4-3|4--|4-3"), (F, "---|4--|---|4--"), (K, "4--|1--|1--|1--")];
+    // The band figure: snare, then kick and crash into the next bar.
+    let fig: Bar = &[(R, "4--|4-3|4--|4--"), (C2, "---|---|---|--4"), (F, "---|4--|---|4--"), (S, "---|---|--6|---"), (K, "1--|1--|---|--6")];
+    let turn: Bar = &[(R, "4--|4--|4-3|4--"), (F, "---|4--|---|4--"), (S, "---|---|-35|-35"), (K, "1--|1--|4--|4--")];
+    let turn2: Bar = &[(R, "4--|4-3|4--|---"), (F, "---|4--|---|4--"), (S, "---|---|---|345"), (K, "1--|1--|1--|--6")];
+    let fill1: Bar = &[(R, "4--|4-3|---|---"), (F, "---|4--|---|4--"), (S, "---|---|345|---"), (T1, "---|---|---|56-"), (T2, "---|---|---|--6"), (K, "1--|1--|---|---")];
+    let fill2: Bar = &[(F, "---|4--|---|4--"), (S, "5-3|-5-|3-5|---"), (T2, "---|5-5|-5-|--6"), (K, "4--|---|---|5--")];
+    w.section("Intro", "4/4", &[t1, t2, t4, fill1]);
+
+    let head_a = w.section("Head A A", "4/4", &[top, t2, t1, fig, t4, t2, t3, turn, t1, t4, t2, fig, t5, t2, t7, turn2]);
+
+    // The bridge drops to closed hats and cross-stick.
+    let b0: Bar = &[(H, "4--|4-3|4--|4-3"), (X, "---|---|---|4--"), (K, "4--|1--|1--|1--")];
+    let b1: Bar = &[(H, "4--|4-3|4-3|4--"), (X, "---|--4|---|4--"), (K, "1--|1--|1--|1--")];
+    let b2: Bar = &[(H, "4-3|4--|4--|4-3"), (X, "---|---|--4|---"), (K, "1--|1--|1--|1-4")];
+    let b3: Bar = &[(H, "4--|4-3|4--|4-3"), (X, "--4|---|4--|---"), (K, "1--|1-4|---|1--")];
+    let head_b = w.section("Head B A", "4/4", &[b0, b1, b2, b3, b0, b2, b1, fill1, top, t4, t3, fig, t2, t5, t4, turn]);
+
+    // Solos: busier comping, triplets split between hands and foot.
+    let y1: Bar = &[(R, "4--|4-3|4--|4-3"), (F, "---|4--|---|4--"), (K, "1--|1--|1--|1--"), (S, "---|-34|---|-34")];
+    let y2: Bar = &[(R, "4--|4--|4--|4-3"), (F, "---|4--|---|4--"), (K, "1-5|---|1-5|---"), (S, "---|--5|---|--5")];
+    let y3: Bar = &[(R, "4--|4-3|4--|4-3"), (F, "---|4--|---|4--"), (K, "1--|1--|1--|1-5"), (S, "4--|-4-|--4|---")];
+    let y4: Bar = &[(R, "4--|4--|---|4-3"), (F, "---|4--|---|4--"), (K, "4-4|---|---|1--"), (S, "---|4-4|---|---"), (T2, "---|---|4-4|---")];
+    w.section("Solo chorus 1", "4/4", &[top, t4, t2, t5, t1, t7, t3, turn, t2, t6, t4, t1, t5, t3, t7, fill1]);
+    w.section("Solo chorus 1b", "4/4", &[top, t3, t6, t2, t7, t4, t5, turn2, t1, y1, t2, t6, t3, t5, t4, turn]);
+    w.section("Solo chorus 2", "4/4", &[top, y1, t5, y3, t2, y2, t6, turn2, t4, y1, y4, t3, t7, y3, y2, fill1]);
+    w.section("Solo chorus 2b", "4/4", &[top, y2, t4, y4, y3, t6, y1, turn, y2, t7, y3, y4, t1, y2, y1, fill2]);
+
+    // Fours: a two-beat idea, moved to the toms, broken up and resolved.
+    let s1: Bar = &[(F, "---|4--|---|4--"), (S, "6-3|-35|---|5-3"), (K, "---|---|5--|---")];
+    let s2: Bar = &[(F, "---|4--|---|4--"), (S, "6-3|-35|---|---"), (T1, "---|---|---|6-4"), (K, "---|---|5--|---")];
+    let s3: Bar = &[(F, "---|4--|---|4--"), (S, "-3-|-3-|-3-|-3-"), (T1, "6-4|---|6-4|---"), (T2, "---|6-4|---|6-4")];
+    let s4: Bar = &[(F, "---|4--|---|4--"), (S, "345|345|456|7--"), (C1, "---|---|---|--7"), (K, "---|---|---|--7")];
+    let u1: Bar = &[(F, "---|4--|---|4--"), (S, "---|---|--5|---"), (T2, "---|--5|---|---"), (K, "6--|---|---|6--")];
+    let u2: Bar = &[(F, "---|4--|---|4--"), (S, "5-5|---|5-5|---"), (T2, "---|5-5|---|5-5")];
+    let u3: Bar = &[(F, "---|4--|---|4--"), (S, "456|-5-|456|-5-"), (K, "---|5-5|---|5-5")];
+    let u4: Bar = &[(F, "---|4--|---|4--"), (S, "567|---|---|f--"), (T1, "---|567|---|---"), (T2, "---|---|567|---"), (K, "5--|---|---|6--")];
+    w.section("Trading fours", "4/4", &[top, t4, y1, fig, s1, s2, s3, s4, t1, y2, t7, turn, u1, u2, u3, u4]);
+
+    w.play("Head out A A", head_a);
+    w.play("Head out B A", head_b);
+    let end: Bar = &[(C1, "6--|---|---|---"), (S, "6--|---|---|---"), (K, "7--|---|---|---")];
+    w.section("Ending", "4/4", &[t1, turn, turn2, end, REST]);
     w.song
 }
 
-// -------------------------------------------------------------- Blues ----
-// Rooster Shuffle: 12-bar shuffle (triplet grid). Hi-hat shuffle for the
-// head, ride shuffle for the solos, a stop-time chorus, a turnaround fill
-// every twelfth bar and a classic triplet run down the toms to end.
-
-const SHUFFLE: &str = "x-o|x-o|x-o|x-o";
-
-const BL_START: Bar = &[
-    (C1, "X--|---|---|---"),
-    (H, "--o|x-o|x-o|x-o"),
-    (S, "---|X--|---|X--"),
-    (K, "x--|---|x--|---"),
-];
-const BL_A: Bar = &[(H, SHUFFLE), (S, "---|X--|---|X--"), (K, "x--|---|x--|---")];
-const BL_B: Bar = &[(H, SHUFFLE), (S, "---|X--|---|X-g"), (K, "x--|--o|x--|---")];
-const BL_C: Bar = &[(H, SHUFFLE), (S, "---|X--|--g|X--"), (K, "x--|---|x--|--o")];
-const BL_IV: Bar = &[
-    (C2, "x--|---|---|---"),
-    (H, "--o|x-o|x-o|x-o"),
-    (S, "---|X--|---|X--"),
-    (K, "x--|--o|x--|---"),
-];
-const BL_V: Bar = &[
-    (C1, "x--|---|---|---"),
-    (H, "--o|x-o|x-o|x-o"),
-    (S, "---|X--|---|X--"),
-    (K, "x--|---|x--|--o"),
-];
-const BL_TURN_1: Bar = &[
-    (H, "x-o|x-o|---|---"),
-    (S, "---|X--|xox|---"),
-    (T1, "---|---|---|xo-"),
-    (T2, "---|---|---|--x"),
-    (K, "x--|---|---|---"),
-];
-const BL_TURN_2: Bar = &[
-    (H, "x-o|x-o|x-o|---"),
-    (S, "---|X--|---|xxX"),
-    (K, "x--|---|x--|---"),
-];
-const BL_RIDE_IN: Bar = &[
-    (C1, "X--|---|---|---"),
-    (R, "--o|x-o|x-o|x-o"),
-    (F, "---|x--|---|x--"),
-    (S, "---|X--|---|X--"),
-    (K, "x--|--o|x--|---"),
-];
-const BL_RIDE_A: Bar = &[
-    (R, SHUFFLE),
-    (F, "---|x--|---|x--"),
-    (S, "---|X--|---|X--"),
-    (K, "x--|--o|x--|---"),
-];
-const BL_RIDE_B: Bar = &[
-    (R, SHUFFLE),
-    (F, "---|x--|---|x--"),
-    (S, "--g|X--|--g|X-g"),
-    (K, "x--|---|x--|--o"),
-];
-const BL_STOP: Bar = &[
-    (C1, "X--|---|---|---"),
-    (S, "X--|---|---|---"),
-    (K, "X--|---|---|---"),
-    (F, "---|x--|---|x--"),
-];
-const BL_STOP_UP: Bar = &[
-    (C1, "X--|---|---|---"),
-    (S, "X--|---|---|-ox"),
-    (K, "X--|---|---|---"),
-    (F, "---|x--|---|---"),
-];
-const BL_RUN: Bar = &[
-    (H, "x-o|---|---|---"),
-    (S, "---|xox|---|---"),
-    (T1, "---|---|xox|---"),
-    (T2, "---|---|---|xox"),
-    (K, "x--|---|---|---"),
-];
-const BL_END: Bar = &[
-    (C1, "X--|---|---|---"),
-    (C2, "X--|---|---|---"),
-    (S, "X--|---|---|---"),
-    (K, "X--|---|---|---"),
-];
-
+/// Rooster Shuffle: a laid-back 12-bar shuffle. The kick walks into the IV
+/// and V, the second solo digs into a double shuffle, and the stop-time
+/// chorus answers its own hits.
+#[rustfmt::skip]
 fn blues() -> Song {
-    let mut w = Writer::new("Rooster Shuffle", "Blues", "Blues Shuffle", 116.);
-    // The intro starts from the V chord: the last four bars of the form.
-    let intro = w.pattern("Intro", "4/4", &[BL_V, BL_B, BL_A, BL_TURN_1]);
-    let head_1 = w.pattern(
-        "Head",
-        "4/4",
-        &[
-            BL_START, BL_A, BL_B, BL_C, BL_IV, BL_B, BL_A, BL_C, BL_V, BL_B, BL_A, BL_TURN_1,
-        ],
-    );
-    let head_2 = w.pattern(
-        "Head 2",
-        "4/4",
-        &[
-            BL_START, BL_C, BL_B, BL_A, BL_IV, BL_C, BL_B, BL_A, BL_V, BL_C, BL_B, BL_TURN_2,
-        ],
-    );
-    let solo_1 = w.pattern(
-        "Solo",
-        "4/4",
-        &[
-            BL_RIDE_IN, BL_RIDE_A, BL_RIDE_B, BL_RIDE_A, BL_RIDE_IN, BL_RIDE_B, BL_RIDE_A,
-            BL_RIDE_B, BL_RIDE_IN, BL_RIDE_A, BL_RIDE_B, BL_TURN_1,
-        ],
-    );
-    let solo_2 = w.pattern(
-        "Solo 2",
-        "4/4",
-        &[
-            BL_RIDE_IN, BL_RIDE_B, BL_RIDE_A, BL_RIDE_B, BL_RIDE_IN, BL_RIDE_A, BL_RIDE_B,
-            BL_RIDE_A, BL_RIDE_IN, BL_RIDE_B, BL_RIDE_A, BL_TURN_2,
-        ],
-    );
-    let stop = w.pattern(
-        "Stop time",
-        "4/4",
-        &[
-            BL_STOP, BL_STOP, BL_STOP, BL_STOP_UP, BL_RIDE_IN, BL_RIDE_A, BL_RIDE_B, BL_RIDE_A,
-            BL_RIDE_IN, BL_RIDE_B, BL_RIDE_A, BL_TURN_1,
-        ],
-    );
-    let out = w.pattern(
-        "Head out",
-        "4/4",
-        &[
-            BL_START, BL_A, BL_B, BL_C, BL_IV, BL_B, BL_A, BL_C, BL_V, BL_B, BL_A, BL_RUN,
-        ],
-    );
-    let end = w.pattern("Ending", "4/4", &[BL_END, REST]);
-    w.play("Intro", intro, 1);
-    w.play("Head", head_1, 1);
-    w.play("Head 2", head_2, 1);
-    w.play("Guitar solo", solo_1, 1);
-    w.play("Guitar solo 2", solo_2, 1);
-    w.play("Stop time", stop, 1);
-    w.play("Head out", out, 1);
-    w.play("Ending", end, 1);
+    let feel = Feel { kick: 2., snare: 10., cymbals: 0., swing: 0., loose: 4. };
+    let mut w = Writer::new("Rooster Shuffle", "Blues", "Blues Shuffle", 116., feel);
+
+    let top: Bar = &[(C1, "8--|---|---|---"), (H, "--3|5-3|6-3|5-3"), (S, "---|9--|---|9--"), (K, "8--|---|7-5|---")];
+    let a: Bar = &[(H, "6-3|5-3|6-3|5-3"), (S, "---|9--|---|9--"), (K, "8--|---|7-5|---")];
+    let b: Bar = &[(H, "6-3|5-3|6-3|5-3"), (S, "---|9-2|--2|9--"), (K, "8--|--6|7--|---")];
+    let c: Bar = &[(H, "6-3|5-3|6-3|5-3"), (S, "--2|9--|--2|9-2"), (K, "8--|---|7--|--6")];
+    let d: Bar = &[(H, "6-3|5-3|6-3|5--"), (O, "---|---|---|--6"), (S, "---|9--|---|9--"), (K, "8-6|---|7-5|---")];
+    let g: Bar = &[(H, "6-3|5-3|6-3|5-3"), (S, "---|9--|-2-|9-2"), (K, "8--|--6|--7|---")];
+    // Bar 4: walks into the IV chord.
+    let e: Bar = &[(H, "6-3|5-3|6--|---"), (S, "---|9--|-35|7--"), (T2, "---|---|---|--6"), (K, "8--|--6|7--|---")];
+    let iv: Bar = &[(C2, "6--|---|---|---"), (H, "--3|5-3|6-3|5-3"), (S, "---|9--|---|9-2"), (K, "8--|--6|7--|--5")];
+    let five: Bar = &[(C1, "7--|---|---|---"), (H, "--3|5-3|6-3|5-3"), (S, "---|9--|--2|9--"), (K, "8-6|---|7--|--6")];
+    let turn1: Bar = &[(H, "6-3|5-3|---|---"), (S, "---|9--|7-5|---"), (T1, "---|---|---|7-5"), (K, "8--|---|7--|7--")];
+    let turn2: Bar = &[(H, "6-3|5-3|---|---"), (S, "---|9--|345|678"), (K, "8--|---|7--|7--")];
+    let turn3: Bar = &[(H, "6-3|5--|---|---"), (S, "---|9-3|---|f-5"), (T2, "---|---|7-5|---"), (K, "8--|---|---|7--")];
+    w.section("Intro", "4/4", &[five, b, d, turn2]);
+    w.section("Head", "4/4", &[top, b, a, e, iv, c, a, d, five, g, b, turn1]);
+    w.section("Head 2", "4/4", &[top, c, g, e, iv, b, c, d, five, b, g, turn3]);
+
+    // First solo: ride, with the hi-hat foot on two and four.
+    let r0: Bar = &[(C1, "8--|---|---|---"), (R, "--3|5-3|5-3|5-3"), (F, "---|4--|---|4--"), (S, "---|9--|---|9--"), (K, "8--|--6|7--|---")];
+    let r1: Bar = &[(R, "5-3|5-3|5-3|5-3"), (F, "---|4--|---|4--"), (S, "---|9-2|---|9--"), (K, "8--|---|7-5|--6")];
+    let r2: Bar = &[(R, "5-3|5-3|5-3|5-3"), (F, "---|4--|---|4--"), (S, "--2|9--|--2|9-2"), (K, "8-6|---|7--|---")];
+    let r3: Bar = &[(R, "5-3|5-3|5--|---"), (F, "---|4--|---|4--"), (S, "---|9--|---|7-5"), (T2, "---|---|-57|---"), (K, "8--|--6|7--|7--")];
+    let r4: Bar = &[(C2, "7--|---|---|---"), (R, "--3|5-3|5-3|5-3"), (F, "---|4--|---|4--"), (S, "---|9--|-2-|9-2"), (K, "8--|---|7-5|---")];
+    w.section("Guitar solo", "4/4", &[r0, r1, r2, r3, r4, r2, r1, r2, r0, r1, r2, turn1]);
+
+    // Second solo: double shuffle on the snare, bell on the beat.
+    let q0: Bar = &[(C1, "9--|---|---|---"), (B, "---|6--|6--|6--"), (F, "---|4--|---|4--"), (S, "--2|9-2|2-2|9-2"), (K, "9--|6--|8--|6--")];
+    let q1: Bar = &[(B, "6--|6--|6--|6--"), (F, "---|4--|---|4--"), (S, "2-2|9-2|2-2|9-2"), (K, "8--|6--|8--|6--")];
+    let q2: Bar = &[(B, "6--|6--|6--|6--"), (F, "---|4--|---|4--"), (S, "2-2|9-2|2-3|9-3"), (K, "8--|6-6|8--|6-6")];
+    let q3: Bar = &[(B, "6--|6--|---|---"), (S, "2-2|9-2|7-5|7-5"), (T2, "---|---|-5-|-5-"), (K, "8--|6--|8--|8--")];
+    let q4: Bar = &[(C2, "8--|---|---|---"), (B, "---|6--|6--|6--"), (F, "---|4--|---|4--"), (S, "--2|9-2|2-2|9-2"), (K, "8--|6--|8-6|6--")];
+    w.section("Guitar solo 2", "4/4", &[q0, q1, q2, q3, q4, q1, q2, q1, q0, q2, q1, turn2]);
+
+    // Stop time: hits, each answered a little more.
+    let s1: Bar = &[(C1, "8--|---|---|---"), (S, "8--|---|---|---"), (K, "8--|---|---|---"), (F, "---|4--|4--|4--")];
+    let s2: Bar = &[(C1, "8--|---|---|---"), (S, "8--|---|---|-24"), (K, "8--|---|---|---"), (F, "---|4--|4--|4--")];
+    let s3: Bar = &[(C1, "8--|---|---|--8"), (S, "8--|---|---|--8"), (K, "8--|---|---|--8"), (F, "---|4--|4--|4--")];
+    let s4: Bar = &[(F, "4--|4--|---|---"), (S, "---|--3|-35|789"), (K, "---|---|7--|7--")];
+    w.section("Stop time", "4/4", &[s1, s2, s3, s4, r0, r2, r1, r3, r4, r2, r1, turn3]);
+
+    let run: Bar = &[(H, "6--|---|---|---"), (S, "---|787|---|---"), (T1, "---|---|787|---"), (T2, "---|---|---|789"), (K, "8--|7--|7--|7--")];
+    let end: Bar = &[(C1, "9--|---|---|---"), (C2, "8--|---|---|---"), (K, "9--|---|---|---")];
+    w.section("Head out", "4/4", &[top, b, c, e, iv, g, b, d, five, c, g, run]);
+    w.section("Ending", "4/4", &[end, REST]);
     w.song
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::{BTreeMap, BTreeSet};
+
+    /// One bar's hits, without the wobble: lane and position.
+    fn bar(p: &Pattern, b: u32) -> BTreeSet<(String, i64)> {
+        let bar = p.length() / f64::from(p.bars);
+        let at = |h: &Hit| h.step - f64::from(b) * bar;
+        p.events
+            .iter()
+            .filter(|h| (0. ..bar).contains(&at(h)))
+            .map(|h| (h.lane.clone(), (at(h) * 1000.).round() as i64))
+            .collect()
+    }
+
+    #[test]
+    fn one_drummer_could_play_every_song() {
+        for song in all() {
+            for p in &song.patterns {
+                let mut at: BTreeMap<i64, Vec<&str>> = BTreeMap::new();
+                for h in &p.events {
+                    at.entry((h.step * 1000.).round() as i64)
+                        .or_default()
+                        .push(&h.lane);
+                }
+                for (step, lanes) in at {
+                    let hands = lanes.iter().filter(|l| ![K, F].contains(l)).count();
+                    let place = format!("{} / {} step {}", song.name, p.name, step as f64 / 1000.);
+                    assert!(hands <= 2, "{place}: {lanes:?} needs {hands} hands");
+                    let hats = [H, SE, O, F].iter().filter(|l| lanes.contains(l)).count();
+                    assert!(hats <= 1, "{place}: {lanes:?} is two hi-hats at once");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn no_bar_is_played_twice_running() {
+        for song in all() {
+            for p in &song.patterns {
+                for b in 1..p.bars {
+                    let same = bar(p, b) == bar(p, b - 1);
+                    assert!(!same, "{} / {} bar {}", song.name, p.name, b + 1);
+                }
+            }
+        }
+    }
 }
