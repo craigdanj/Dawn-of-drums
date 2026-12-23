@@ -1,12 +1,12 @@
-use ichos::{
-    io::{midi_file::MidiFile, SampleFormat, WavReader, WavWriter},
-    Event, EventKind,
-};
 use dawn_of_drums::{
     content::{Content, Library, Sample},
     engine::DrumProcessor,
     export,
     model::*,
+};
+use ichos::{
+    io::{midi_file::MidiFile, SampleFormat, WavReader, WavWriter},
+    Event, EventKind,
 };
 use std::{
     collections::BTreeMap,
