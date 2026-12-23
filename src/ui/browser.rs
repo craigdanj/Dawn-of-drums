@@ -293,7 +293,7 @@ impl IronRoom {
             return;
         };
         self.checkpoint();
-        self.project.load_song(&song, &self.content);
+        self.project.load_song(&song);
         self.selected_hits.clear();
         self.changed();
         self.tab = 2;

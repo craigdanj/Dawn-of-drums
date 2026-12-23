@@ -1049,7 +1049,7 @@ mod tests {
         }
         // A song loaded: the song page shows its arrangement.
         let song = app.content.songs[0].clone();
-        app.project.load_song(&song, &app.content);
+        app.project.load_song(&song);
         app.tab = 2;
         if let Some(shot) =
             ichos::vello::offscreen::render(SIZE, 2., iron_theme(), |ui| app.draw(ui, false))
@@ -1059,6 +1059,19 @@ mod tests {
             }
         }
         app.browse_songs = false;
+        // A swing song in the drum editor: its triplet grid.
+        if let Some(song) = app.content.songs.iter().find(|s| s.genre == "Jazz").cloned() {
+            app.project.load_song(&song);
+            app.project.selected = 1;
+            app.tab = 1;
+            if let Some(shot) =
+                ichos::vello::offscreen::render(SIZE, 2., iron_theme(), |ui| app.draw(ui, false))
+            {
+                if let Some(dir) = &out {
+                    shot.save_png(&dir.join("editor-swing.png")).unwrap();
+                }
+            }
+        }
         // The About box, open over the kit page.
         app.tab = 0;
         app.about = true;

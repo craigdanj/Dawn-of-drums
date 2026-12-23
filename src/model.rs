@@ -313,33 +313,22 @@ impl Project {
     /// pattern per distinct groove, named after the section it first plays,
     /// arranged in order at the song's tempo, in song mode. The kit, mix and
     /// MIDI settings stay as they are.
-    pub fn load_song(&mut self, song: &Song, content: &Content) {
-        let mut ids: Vec<&str> = Vec::new();
-        let mut patterns = Vec::new();
-        let mut clips = Vec::new();
-        for section in &song.sections {
-            let pattern = match ids.iter().position(|id| *id == section.groove) {
-                Some(i) => i,
-                None => {
-                    let Some(groove) = content.groove(&section.groove) else {
-                        continue;
-                    };
-                    let mut p = Pattern::from_groove(groove);
-                    p.name = section.label.clone();
-                    patterns.push(p);
-                    ids.push(&section.groove);
-                    patterns.len() - 1
-                }
-            };
-            clips.push(Clip {
-                pattern,
-                repeats: section.repeats,
-            });
-        }
-        if patterns.is_empty() {
+    /// Replaces the patterns and arrangement with `song`'s and sets its
+    /// tempo; the kit, mix and MIDI settings stay.
+    pub fn load_song(&mut self, song: &Song) {
+        let clips: Vec<Clip> = song
+            .sections
+            .iter()
+            .filter(|s| s.pattern < song.patterns.len())
+            .map(|s| Clip {
+                pattern: s.pattern,
+                repeats: s.repeats,
+            })
+            .collect();
+        if clips.is_empty() {
             return;
         }
-        self.patterns = patterns;
+        self.patterns = song.patterns.clone();
         self.song = clips;
         self.selected = 0;
         self.title = song.name.clone();

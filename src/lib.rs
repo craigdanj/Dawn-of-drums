@@ -6,6 +6,7 @@ pub mod engine;
 pub mod export;
 pub mod model;
 pub mod plugin;
+pub mod songs;
 #[cfg(feature = "desktop")]
 pub mod ui;
 

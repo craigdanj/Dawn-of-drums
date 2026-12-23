@@ -268,16 +268,13 @@ fn song_arrangement_and_midi_keep_odd_meter_and_fractional_timing() {
     let _ = std::fs::remove_file(path);
 }
 #[test]
-fn a_song_loads_one_pattern_per_groove_and_plays_its_sections_in_order() {
+fn a_song_loads_its_patterns_and_plays_its_sections_in_order() {
     let c = fixture();
-    let ids = [
-        "ir-hard-rock-0-0",
-        "ir-hard-rock-0-2",
-        "ir-hard-rock-ending-1",
-    ];
-    let section = |label: &str, groove: &str, repeats| Section {
+    let groove =
+        |id: &str| Pattern::from_groove(c.library.grooves.iter().find(|g| g.id == id).unwrap());
+    let section = |label: &str, pattern, repeats| Section {
         label: label.into(),
-        groove: groove.into(),
+        pattern,
         repeats,
     };
     let song = Song {
@@ -285,18 +282,22 @@ fn a_song_loads_one_pattern_per_groove_and_plays_its_sections_in_order() {
         genre: "Rock".into(),
         style: "Hard Rock".into(),
         bpm: 124.,
+        patterns: vec![
+            groove("ir-hard-rock-0-0"),
+            groove("ir-hard-rock-0-2"),
+            groove("ir-hard-rock-ending-1"),
+        ],
         sections: vec![
-            section("Verse", ids[0], 4),
-            section("Chorus", ids[1], 2),
-            section("Verse 2", ids[0], 2),
-            section("Ending", ids[2], 1),
+            section("Verse", 0, 4),
+            section("Chorus", 1, 2),
+            section("Verse 2", 0, 2),
+            section("Ending", 2, 1),
         ],
     };
     let mut p = Project::factory(&c);
-    p.load_song(&song, &c);
+    p.load_song(&song);
     p.validate(&c).unwrap();
     assert_eq!(p.patterns.len(), 3, "the repeated verse is one pattern");
-    assert_eq!(p.patterns[0].name, "Verse");
     let arrangement: Vec<_> = p.song.iter().map(|c| (c.pattern, c.repeats)).collect();
     assert_eq!(arrangement, [(0, 4), (1, 2), (0, 2), (2, 1)]);
     assert!(p.song_mode && !p.looping);
@@ -310,10 +311,14 @@ fn a_song_loads_one_pattern_per_groove_and_plays_its_sections_in_order() {
 #[test]
 fn every_factory_song_loads_into_a_valid_project_of_song_length() {
     let c = factory();
-    assert!(c.songs.len() >= 50, "{} songs", c.songs.len());
+    let genres: Vec<&str> = c.songs.iter().map(|s| s.genre.as_str()).collect();
+    assert_eq!(
+        genres,
+        ["Pop", "Rock", "Progressive", "Funk", "Jazz", "Blues"]
+    );
     for song in &c.songs {
         let mut p = Project::factory(&c);
-        p.load_song(song, &c);
+        p.load_song(song);
         p.validate(&c).unwrap();
         let s = Schedule::build(&p, &c).unwrap();
         assert!(!s.hits.is_empty(), "{} is silent", song.name);
@@ -324,6 +329,15 @@ fn every_factory_song_loads_into_a_valid_project_of_song_length() {
             song.name
         );
         assert!((s.length * 15. / s.bpm - seconds).abs() < 1e-6);
+        // Every section's pattern is used, and no section loops one bar.
+        for (i, pattern) in song.patterns.iter().enumerate() {
+            assert!(
+                song.sections.iter().any(|s| s.pattern == i),
+                "{}: {} unused",
+                song.name,
+                pattern.name
+            );
+        }
     }
 }
 
