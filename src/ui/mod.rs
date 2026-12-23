@@ -218,6 +218,15 @@ pub struct IronRoom {
     groove: Option<usize>,
     /// How far the groove list is scrolled, in rows.
     groove_scroll: f32,
+    /// The browser shows songs rather than grooves.
+    browse_songs: bool,
+    song_query: String,
+    genre: String,
+    song_choice: Option<usize>,
+    /// How far the browser's song list is scrolled, in rows.
+    song_list_scroll: f32,
+    /// Start playing once the next schedule reaches the engine.
+    play_when_scheduled: bool,
     selected_lane: usize,
     selected_channel: usize,
     selected_hits: Vec<usize>,
@@ -287,6 +296,12 @@ impl IronRoom {
             family: "All styles".into(),
             groove: Some(0),
             groove_scroll: 0.,
+            browse_songs: false,
+            song_query: String::new(),
+            genre: "All genres".into(),
+            song_choice: None,
+            song_list_scroll: 0.,
+            play_when_scheduled: false,
             selected_lane: 0,
             selected_channel: 0,
             selected_hits: vec![],
@@ -399,6 +414,9 @@ impl IronRoom {
                     Ok(s) => {
                         if audio.control.publish(s) {
                             self.schedule_dirty = false;
+                            if std::mem::take(&mut self.play_when_scheduled) {
+                                audio.control.play();
+                            }
                         }
                     }
                     Err(e) => {
@@ -1001,6 +1019,29 @@ mod tests {
                 shot.save_png(&dir.join(format!("{name}.png"))).unwrap();
             }
         }
+        // The browser's song list, with a song picked.
+        app.tab = 0;
+        app.browse_songs = true;
+        app.song_choice = Some(0);
+        if let Some(shot) =
+            ichos::vello::offscreen::render(SIZE, 2., iron_theme(), |ui| app.draw(ui, false))
+        {
+            if let Some(dir) = &out {
+                shot.save_png(&dir.join("songs.png")).unwrap();
+            }
+        }
+        // A song loaded: the song page shows its arrangement.
+        let song = app.content.songs[0].clone();
+        app.project.load_song(&song, &app.content);
+        app.tab = 2;
+        if let Some(shot) =
+            ichos::vello::offscreen::render(SIZE, 2., iron_theme(), |ui| app.draw(ui, false))
+        {
+            if let Some(dir) = &out {
+                shot.save_png(&dir.join("song-loaded.png")).unwrap();
+            }
+        }
+        app.browse_songs = false;
         // The smallest window still fits the header and every panel.
         app.tab = 0;
         if let Some(shot) =
