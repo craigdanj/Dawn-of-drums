@@ -330,6 +330,7 @@ fn every_factory_song_loads_into_a_valid_project_of_song_length() {
             "Afrobeats",
             "Ballad",
             "Jam",
+            "Jam",
             "Jam"
         ]
     );

@@ -10,7 +10,7 @@ const COUNT: Bar = &[(X, "7---|7---|7---|7---")];
 
 /// The jam tracks, in browser order.
 pub(super) fn all() -> Vec<Song> {
-    vec![slow_blues(), funk_vamp()]
+    vec![slow_blues(), funk_vamp(), bossa()]
 }
 
 /// Last Call: a slow 12/8 blues, five times round the 12 bars. Rim first,
@@ -111,5 +111,55 @@ fn funk_vamp() -> Song {
     let end: Bar = &[(C1, "9---|----|----|----"), (S, "9---|----|----|----"), (K, "9---|----|----|----")];
     w.play("Groove", a);
     w.section("Ending", "4/4", &[end, REST]);
+    w.song
+}
+
+/// Salt Air: a soft bossa nova on a 32-bar AABA form, four times round.
+/// The rim keeps a two-bar clave; hats for the tune, ride for the solos.
+#[rustfmt::skip]
+fn bossa() -> Song {
+    let feel = Feel { kick: 0., snare: 3., cymbals: 0., swing: 0., loose: 4. };
+    let mut w = Writer::new("Salt Air", "Jam", "Bossa Nova", 130., feel);
+    w.section("Count in", "4/4", &[COUNT]);
+
+    // Eighth notes, eight to the bar.
+    let a1: Bar = &[(H, "4343|4343"), (X, "6--6|--6-"), (K, "6--4|6--4")];
+    let a2: Bar = &[(H, "4343|4343"), (X, "--6-|-6--"), (K, "6--4|6--4")];
+    let a3: Bar = &[(H, "4343|434-"), (O, "----|---4"), (X, "--6-|-6--"), (K, "6--4|6--4")];
+    let a4: Bar = &[(H, "4343|4343"), (X, "--6-|-6-4"), (K, "6--4|6--5")];
+    let a5: Bar = &[(SP, "4---|----"), (H, "-343|4343"), (X, "6--6|--6-"), (K, "6--4|6--4")];
+    let af: Bar = &[(H, "4343|4---"), (X, "--6-|-4-5"), (T2, "----|--4-"), (K, "6--4|6--4")];
+    // Bridge: the clave turned round.
+    let b1: Bar = &[(H, "4434|4434"), (X, "--6-|6---"), (K, "6--4|6--4")];
+    let b2: Bar = &[(H, "4434|4434"), (X, "6--6|--6-"), (K, "6--4|6--5")];
+    let b3: Bar = &[(H, "4434|44-4"), (O, "----|--4-"), (X, "6--6|---5"), (K, "6--4|6--4")];
+    let bf: Bar = &[(H, "4434|----"), (X, "6--6|----"), (S, "----|2345"), (K, "6--4|6--4")];
+    let head_a = w.section("Head A A", "4/4", &[a5, a2, a1, a3, a1, a2, a1, a4, a5, a3, a1, a2, a1, a4, a1, af]);
+    let head_b = w.section("Head B A", "4/4", &[b1, b2, b1, b3, b1, b2, b1, bf, a5, a2, a1, a3, a1, a2, a1, af]);
+
+    let r0: Bar = &[(C2, "4---|----"), (R, "-343|4343"), (F, "--4-|--4-"), (X, "6--6|--6-"), (K, "6--5|6--5")];
+    let r1: Bar = &[(R, "4343|4343"), (F, "--4-|--4-"), (X, "6--6|--6-"), (K, "6--5|6--5")];
+    let r2: Bar = &[(R, "4343|4343"), (F, "--4-|--4-"), (X, "--6-|-6--"), (K, "6--5|6--5")];
+    let r3: Bar = &[(R, "4334|4334"), (F, "--4-|--4-"), (X, "--6-|-6-5"), (K, "6--5|6--5")];
+    let r4: Bar = &[(R, "4343|43--"), (B, "----|--4-"), (F, "--4-|--4-"), (X, "--6-|-6--"), (K, "6--5|6--5")];
+    // Snare comping under the soloist.
+    let r5: Bar = &[(R, "4343|4343"), (F, "--4-|--4-"), (S, "2-24|2-42"), (K, "6--5|6--5")];
+    let r6: Bar = &[(R, "4343|4343"), (F, "--4-|--4-"), (S, "-242|-4-2"), (K, "6--5|6--5")];
+    let rf: Bar = &[(R, "4343|----"), (F, "--4-|--4-"), (S, "----|44--"), (T1, "----|--5-"), (T2, "----|---5"), (K, "6--5|6--5")];
+    w.section("Solo A A", "4/4", &[r0, r2, r1, r4, r1, r2, r1, r3, r0, r2, r1, r3, r1, r4, r1, rf]);
+    let solo_b = w.section("Solo B A", "4/4", &[r5, r6, r5, r6, r5, r6, r5, rf, r0, r2, r1, r4, r1, r3, r1, rf]);
+
+    // A quiet pass, foot and rim only, for the bass player.
+    let q1: Bar = &[(F, "--3-|--3-"), (X, "5--5|--5-"), (K, "5--3|5--3")];
+    let q2: Bar = &[(F, "--3-|--3-"), (X, "--5-|-5--"), (K, "5--3|5--3")];
+    let q3: Bar = &[(F, "--3-|--3-"), (X, "--5-|-5--"), (T2, "----|---3"), (K, "5--3|5--3")];
+    let q4: Bar = &[(F, "--3-|--3-"), (X, "5--5|--5-"), (T1, "----|-3--"), (K, "5--3|5--3")];
+    w.section("Quiet A A", "4/4", &[q1, q2, q1, q3, q1, q2, q4, q3, q1, q3, q4, q2, a1, a2, a1, af]);
+    w.play("Solo B A", solo_b);
+    w.play("Head A A", head_a);
+    w.play("Head B A", head_b);
+    let tag: Bar = &[(H, "4343|4---"), (X, "--6-|-6--"), (K, "6--4|6---")];
+    let end: Bar = &[(C2, "4---|----"), (X, "5---|----"), (K, "6---|----")];
+    w.section("Ending", "4/4", &[a1, tag, end, REST]);
     w.song
 }
