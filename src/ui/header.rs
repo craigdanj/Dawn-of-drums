@@ -34,13 +34,13 @@ impl RightToLeft {
 impl IronRoom {
     pub(super) fn header(&mut self, ui: &mut Ui<'_>, rect: Rect) {
         let cy = rect.center().y;
-        // The sun-drum mark, then the name: DAWN in sunrise gold, a small
-        // OF, DRUMS in the copper accent.
+        // The logo badge, then the name: DAWN in sunrise gold, a small OF,
+        // DRUMS in the copper accent.
         let mut x = rect.left() + 2.;
         if let Some(logo) = &self.logo {
-            let mark = Rect::from_min_size(Pos2::new(x, cy - 22.), Vec2::new(53., 44.));
-            ui.svg(logo, mark);
-            x = mark.right() + 8.;
+            let badge = Rect::from_min_size(Pos2::new(x, cy - 23.), Vec2::new(46., 46.));
+            ui.painter().image(logo, badge, 0., Color32::WHITE);
+            x = badge.right() + 10.;
         }
         let dawn = ui.text(
             Pos2::new(x, cy),

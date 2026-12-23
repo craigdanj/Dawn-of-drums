@@ -68,8 +68,8 @@ const MIX_NAMES: [&str; 6] = [
     "Crisp funk",
 ];
 
-/// The header mark, also the centre of the app icon.
-const LOGO: &str = include_str!("../../docs/logo/dawn-of-drums-mark.svg");
+/// The logo badge beside the name in the header: the app icon at 96 px.
+const LOGO: &[u8] = include_bytes!("../../docs/logo/dawn-of-drums-badge.png");
 
 /// The Dawn of Drums look: the skeuomorphic skin on a graphite palette
 /// with a copper accent.
@@ -266,8 +266,8 @@ pub struct IronRoom {
     kit_view: usize,
     /// The kit picture, decoded on first use (or why it couldn't be).
     kit_photo: Option<std::result::Result<ichos::vello::Image, String>>,
-    /// The sun-drum mark beside the name in the header.
-    logo: Option<ichos::vello::Svg>,
+    /// The logo badge beside the name in the header.
+    logo: Option<ichos::vello::Image>,
     /// When the last frame was drawn, to fade meters at the same speed at any
     /// frame rate.
     last_frame: Instant,
@@ -335,7 +335,7 @@ impl IronRoom {
             flash: [0.; LANES],
             kit_view: 0,
             kit_photo: None,
-            logo: ichos::vello::Svg::from_str(LOGO).ok(),
+            logo: ichos::vello::Image::from_png(LOGO),
             last_frame: Instant::now(),
         };
         if no_audio {
