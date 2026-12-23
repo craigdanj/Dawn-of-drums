@@ -328,7 +328,8 @@ fn every_factory_song_loads_into_a_valid_project_of_song_length() {
             "Blues",
             "Reggae",
             "Afrobeats",
-            "Ballad"
+            "Ballad",
+            "Jam"
         ]
     );
     for song in &c.songs {

@@ -16,6 +16,8 @@
 use crate::content::{Section, Song};
 use crate::model::{meter, Hit, Pattern};
 
+mod jams;
+
 type Bar = &'static [(&'static str, &'static str)];
 
 const K: &str = "kick";
@@ -45,7 +47,7 @@ const FLAM_MS: f64 = 24.;
 
 /// The factory songs, in browser order.
 pub fn all() -> Vec<Song> {
-    vec![
+    let mut songs = vec![
         pop(),
         rock(),
         eighties(),
@@ -60,7 +62,9 @@ pub fn all() -> Vec<Song> {
         reggae(),
         afrobeats(),
         ballad(),
-    ]
+    ];
+    songs.extend(jams::all());
+    songs
 }
 
 /// How a song's drummer sits against the grid, in milliseconds; positive
