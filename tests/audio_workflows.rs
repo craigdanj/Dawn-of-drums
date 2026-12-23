@@ -314,7 +314,15 @@ fn every_factory_song_loads_into_a_valid_project_of_song_length() {
     let genres: Vec<&str> = c.songs.iter().map(|s| s.genre.as_str()).collect();
     assert_eq!(
         genres,
-        ["Pop", "Rock", "Progressive", "Funk", "Jazz", "Blues"]
+        [
+            "Pop",
+            "Rock",
+            "Progressive",
+            "Funk",
+            "Neo Soul",
+            "Jazz",
+            "Blues"
+        ]
     );
     for song in &c.songs {
         let mut p = Project::factory(&c);
