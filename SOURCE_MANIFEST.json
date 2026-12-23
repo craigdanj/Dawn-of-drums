@@ -2,7 +2,7 @@
   "version": "0.1.0",
   "files": {
     ".gitignore": "e2c293116c9cd5650848b74d8e9ec712391d200b880143a25415259acfa2dfaa",
-    "CHANGELOG.md": "3d8165e720d9a9745e48007afd3034cad64127fb066226ee5c74e82570ab1965",
+    "CHANGELOG.md": "bca3d5925aa51b9edce7978f80b2283c1d0d134aa3827dc223d3db6cea2e3bf5",
     "Cargo.lock": "503e3dbd36463f0d40878acc74b0d2b5dd2e480f811aa3c14775c1d0e63cd267",
     "Cargo.toml": "cd5ae4e5c96af4d867f0709697232d39720ab06a1889f5c6e456e4ab02f8b97a",
     "LICENSE": "f49f236fa6c681acddb7522d34a973ef2280631aeffa5d032f427b41adc050cf",
@@ -244,7 +244,7 @@
     "src/main.rs": "9d80f9b1642b96792df3e5561db70ba6c3068ac271de327fb1b3c2b69fa66619",
     "src/model.rs": "d0f6149c98b11abd9a46bd03860df53fc7507e80bb58a44b7e22a3d510db653c",
     "src/plugin.rs": "de91f439d4c02090afd7c247fed64feca26b4683f83074a8d4b3e688a49b7375",
-    "src/songs.rs": "d3e2c4a9231334a04a79e2167f83697dee1ab65d2fd1d6afd8bde4126f1b2392",
+    "src/songs.rs": "8032d79fdbf1d9ebc51848e9d7c4be3414007375243791b1e347269915817dab",
     "src/ui/about.rs": "1081ac5d670b412a5ab602c7b3409f10b5c68539a4c99792ba1489948fdee042",
     "src/ui/browser.rs": "6a103fcf3ef33dfd45dfd51a644fd0c6f7818487c60db90a6d84d97333c1452f",
     "src/ui/editor.rs": "1c3cffba6859600c09b15755412b2f0c1e7ca79e66c310c4f2a9c48882d2e6cf",
