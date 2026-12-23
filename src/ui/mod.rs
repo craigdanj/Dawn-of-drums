@@ -1,5 +1,5 @@
-//! The Iron Room window, drawn with Vello through ichos-vello: the
-//! skeuomorphic look on a graphite palette with Iron Room's copper accent.
+//! The Dawn of Drums window, drawn with Vello through ichos-vello: the
+//! skeuomorphic look on a graphite palette with a copper accent.
 //! Text fields, the device settings window and keyboard shortcuts use the
 //! egui overlay that ichos-vello draws over the scene.
 
@@ -68,8 +68,8 @@ const MIX_NAMES: [&str; 6] = [
     "Crisp funk",
 ];
 
-/// The Iron Room look: the skeuomorphic skin on a graphite palette with
-/// Iron Room's copper accent.
+/// The Dawn of Drums look: the skeuomorphic skin on a graphite palette
+/// with a copper accent.
 fn iron_theme() -> Theme {
     let mut palette = Palette::graphite();
     palette.background = Color32::from_rgb(21, 22, 25);
@@ -527,7 +527,7 @@ impl IronRoom {
     fn save(&mut self, save_as: bool) {
         let path = if save_as || self.project_path.is_none() {
             rfd::FileDialog::new()
-                .add_filter("Iron Room project", &["ironroom-s"])
+                .add_filter("Dawn of Drums project", &["ironroom-s"])
                 .set_file_name("session.ironroom-s")
                 .save_file()
         } else {
@@ -547,7 +547,7 @@ impl IronRoom {
     fn open(&mut self, path: Option<PathBuf>) {
         let path = path.or_else(|| {
             rfd::FileDialog::new()
-                .add_filter("Iron Room project", &["ironroom-s"])
+                .add_filter("Dawn of Drums project", &["ironroom-s"])
                 .pick_file()
         });
         if let Some(path) = path {
@@ -573,12 +573,12 @@ impl IronRoom {
         let path = if wav {
             rfd::FileDialog::new()
                 .add_filter("24-bit WAV", &["wav"])
-                .set_file_name("iron-room-mix.wav")
+                .set_file_name("dawn-of-drums-mix.wav")
                 .save_file()
         } else {
             rfd::FileDialog::new()
                 .add_filter("Standard MIDI", &["mid"])
-                .set_file_name("iron-room-groove.mid")
+                .set_file_name("dawn-of-drums-groove.mid")
                 .save_file()
         };
         let Some(path) = path else {
@@ -904,19 +904,19 @@ impl IronRoom {
     }
 }
 
-/// The window: Iron Room laid out at the window's size each frame.
+/// The window: Dawn of Drums laid out at the window's size each frame.
 pub fn editor(app: IronRoom) -> VelloEditor<IronRoom> {
     VelloEditor::new(SIZE, app, |ui, app| app.draw(ui, true))
         .with_theme(iron_theme())
         .with_resizing(MIN_SIZE)
 }
 
-/// Opens the Iron Room window and runs until it closes.
+/// Opens the Dawn of Drums window and runs until it closes.
 pub fn run(app: IronRoom) -> Result<()> {
     use ichos::Editor as _;
     let mut window = editor(app);
     window
-        .run_window("Iron Room", Arc::new(ichos::DirectHost))
+        .run_window("Dawn of Drums", Arc::new(ichos::DirectHost))
         .map_err(|e| e.to_string().into())
 }
 

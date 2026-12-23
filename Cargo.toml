@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.100"
 license = "MIT"
-description = "Iron Room acoustic drum studio, built on Ichos"
+description = "Dawn of Drums, an acoustic drum studio built on Ichos"
 
 [workspace]
 

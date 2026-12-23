@@ -20,7 +20,7 @@ if not exe.is_file():
 dist = root / 'dist'
 dist.mkdir(exist_ok=True)
 if system == 'Darwin':
-    dest = dist / 'Iron Room.app'
+    dest = dist / 'Dawn of Drums.app'
     if dest.exists():
         shutil.rmtree(dest)
     bindir = dest / 'Contents' / 'MacOS'
@@ -34,7 +34,7 @@ if system == 'Darwin':
     licence_dir = resources / 'licences'
     import plistlib
     with (dest / 'Contents' / 'Info.plist').open('wb') as f:
-        plistlib.dump({'CFBundleName': 'Iron Room', 'CFBundleDisplayName': 'Iron Room',
+        plistlib.dump({'CFBundleName': 'Dawn of Drums', 'CFBundleDisplayName': 'Dawn of Drums',
                       'CFBundleIdentifier': 'org.ironroom.soniclaw.standalone',
                       'CFBundleExecutable': 'iron-room', 'CFBundlePackageType': 'APPL',
                       'CFBundleShortVersionString': '0.1.0', 'CFBundleVersion': '1',

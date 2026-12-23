@@ -1,4 +1,4 @@
-//! Iron Room as an Ichos [`Plugin`]: the engine the audio device plays.
+//! Dawn of Drums as an Ichos [`Plugin`]: the engine the audio device plays.
 //!
 //! The kit ([`DrumProcessor`]) is built and prepared off the audio thread,
 //! then handed over through a queue, so a rebuilt kit (new samples, tuning
@@ -92,8 +92,8 @@ impl Default for IronRoomPlugin {
 
 impl Plugin for IronRoomPlugin {
     const INFO: PluginInfo = PluginInfo {
-        name: "Iron Room",
-        vendor: "Iron Room",
+        name: "Dawn of Drums",
+        vendor: "Dawn of Drums",
         id: "audio.ironroom.drums",
         ..PluginInfo::instrument()
     };

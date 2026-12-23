@@ -80,7 +80,7 @@ impl Content {
     pub fn load(root: &Path) -> Result<Arc<Self>> {
         let library: Library = serde_json::from_slice(&std::fs::read(root.join("library.json"))?)?;
         if library.lanes.len() != 17 || library.channels.len() != 11 || library.grooves.is_empty() {
-            return Err("Invalid Iron Room factory library".into());
+            return Err("Invalid Dawn of Drums factory library".into());
         }
         let manifest: BTreeMap<String, Vec<String>> =
             serde_json::from_slice(&std::fs::read(root.join("samples.json"))?)?;

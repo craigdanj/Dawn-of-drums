@@ -10,7 +10,7 @@ use std::{
 };
 fn main() {
     if let Err(error) = run() {
-        eprintln!("Iron Room: {error}");
+        eprintln!("Dawn of Drums: {error}");
         std::process::exit(1);
     }
 }
@@ -27,7 +27,7 @@ fn run() -> Result<()> {
             .transpose()
     };
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        println!("Iron Room 0.1.0\n\nNative acoustic drum studio.\n\n  --assets PATH       Factory asset folder\n  --project FILE      Open an .ironroom-s project\n  --groove INDEX      Select factory groove (0..2374)\n  --render FILE.wav   Offline 24-bit stereo WAV export\n  --midi FILE.mid     Export standard MIDI\n  --rate HZ           WAV rate (default 44100)\n  --list-grooves      Print factory groove catalog\n  --inspect           Print content information\n  --no-audio          Edit and export without opening audio\n  --ui-smoke FILE     Native UI smoke receipt and automatic close\n\nKeep assets beside the executable. Exports refuse to overwrite existing files.");
+        println!("Dawn of Drums 0.1.0\n\nNative acoustic drum studio.\n\n  --assets PATH       Factory asset folder\n  --project FILE      Open an .ironroom-s project\n  --groove INDEX      Select factory groove (0..2374)\n  --render FILE.wav   Offline 24-bit stereo WAV export\n  --midi FILE.mid     Export standard MIDI\n  --rate HZ           WAV rate (default 44100)\n  --list-grooves      Print factory groove catalog\n  --inspect           Print content information\n  --no-audio          Edit and export without opening audio\n  --ui-smoke FILE     Native UI smoke receipt and automatic close\n\nKeep assets beside the executable. Exports refuse to overwrite existing files.");
         return Ok(());
     }
     let root = find_assets(value("--assets")?.map(PathBuf::from))?;

@@ -38,7 +38,7 @@ impl IronRoom {
         let t = ui.text(
             Pos2::new(rect.left() + 6., cy),
             Align2::LEFT_CENTER,
-            "IRON ROOM",
+            "DAWN OF DRUMS",
             &title,
         );
         caption(
@@ -91,7 +91,7 @@ impl IronRoom {
         row.space(6.);
         if row.pill(
             ui,
-            PillButton::new("SAVE AS").tooltip("Save this session as a new Iron Room project"),
+            PillButton::new("SAVE AS").tooltip("Save this session as a new Dawn of Drums project"),
         ) {
             self.save(true);
         }

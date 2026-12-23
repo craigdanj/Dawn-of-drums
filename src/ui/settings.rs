@@ -66,7 +66,7 @@ impl IronRoom {
                         self.prepare_sound();
                     }
                 });
-                ui.small("Iron Room plays at the device's default sample rate, through Ichos.");
+                ui.small("Dawn of Drums plays at the device's default sample rate, through Ichos.");
                 ui.separator();
                 ui.horizontal(|ui| {
                     ui.label("MIDI channel");
