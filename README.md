@@ -13,6 +13,7 @@ Dawn of Drums began as Iron Room; this is a separate native implementation of it
 - Native drum pads and computer-key performance; hardware MIDI input, editable note mapping, input-channel filtering, CC4 hi-hat position and MIDI overdub.
 - Drum editor with draw/select/erase, Shift selection, marquee, grouped dragging, velocity/probability edits, straight/triplet snap, quantize, ghost notes, flams, rolls and clipboard.
 - Multiple patterns and a song arrangement of repeatable, reorderable pattern clips.
+- **57 ready-made songs** in 12 genres (rock, blues, jazz, progressive, metal, funk, soul, pop, hip-hop, electronic, world, country), arranged from the grooves with intros, fills, choruses, bridges and endings. Pick one on the browser's SONGS tab to load and play it; `scripts/make_songs.py` rebuilds `assets/songs.json`.
 - An 11-channel stereo mixer with live smoothed level/pan/mute/solo, polarity, room sends, meters, high-pass, low/mid/high EQ, compression, tuning and decay.
 - Shared stereo room, parallel compression, master gain and a sample-peak output limiter; six starting mix presets.
 - Portable `.ironroom-s` projects, undo/redo and opt-in recovery of factory-only autosaves.

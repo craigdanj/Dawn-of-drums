@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added 57 ready-made songs across 12 genres, played from a new SONGS tab in the browser. Each is arranged from the groove library (intro, verses and choruses with fills, bridge, ending; 12-bar choruses for blues and jazz swing) and loads into the song arrangement, keeping the kit and mix.
 - Renamed the app Dawn of Drums (crate and program `dawn-of-drums`), with a sun-drum logo in the header and a macOS app icon. Project files, their format and the autosave folder are unchanged, so Iron Room projects and autosaves still open.
 - Moved from Soniclaw to the Ichos framework. Playback runs as an Ichos instrument in an Ichos standalone session; voices use the Ichos sampler (Catmull-Rom interpolation instead of Soniclaw's sinc), the effects use Ichos DSP (a different room reverb algorithm, and the limiter now looks ahead 1 ms), and WAV/MIDI files go through ichos-io. MIDI export is byte-identical; WAV renders match the Soniclaw build to within about 0.2 dB on average. The vendored Soniclaw source is removed.
 - Redrew the interface with ichos-vello on the GPU, replacing eframe and crug, with the same pages and controls. The drum grid fits its rows to the page and scrolls with the wheel (Shift for across).
