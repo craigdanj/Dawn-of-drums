@@ -8,6 +8,22 @@ import shutil
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
+
+
+def make_icns(png, icns):
+    """Pack the 1024 px icon into every .icns size with sips and iconutil
+    (both ship with macOS)."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        iconset = Path(tmp) / 'icon.iconset'
+        iconset.mkdir()
+        for size in [16, 32, 128, 256, 512]:
+            for scale, suffix in [(1, ''), (2, '@2x')]:
+                px = size * scale
+                subprocess.run(['sips', '-z', str(px), str(px), str(png), '--out',
+                                str(iconset / f'icon_{size}x{size}{suffix}.png')],
+                               check=True, capture_output=True)
+        subprocess.run(['iconutil', '-c', 'icns', str(iconset), '-o', str(icns)], check=True)
 parser = argparse.ArgumentParser()
 parser.add_argument('--skip-build', action='store_true')
 args = parser.parse_args()
@@ -31,12 +47,13 @@ if system == 'Darwin':
     shutil.copytree(root / 'assets', resources / 'assets')
     shutil.copy2(root / 'LICENSE', resources / 'LICENSE')
     shutil.copy2(root / 'docs' / 'THIRD_PARTY.md', resources / 'THIRD_PARTY.md')
-    licence_dir = resources / 'licences'
+    make_icns(root / 'docs' / 'logo' / 'dawn-of-drums-icon.png', resources / 'Dawn of Drums.icns')
     import plistlib
     with (dest / 'Contents' / 'Info.plist').open('wb') as f:
         plistlib.dump({'CFBundleName': 'Dawn of Drums', 'CFBundleDisplayName': 'Dawn of Drums',
                       'CFBundleIdentifier': 'org.ironroom.soniclaw.standalone',
                       'CFBundleExecutable': 'dawn-of-drums', 'CFBundlePackageType': 'APPL',
+                      'CFBundleIconFile': 'Dawn of Drums',
                       'CFBundleShortVersionString': '0.1.0', 'CFBundleVersion': '1',
                       'NSHighResolutionCapable': True, 'LSMinimumSystemVersion': '11.0'}, f)
     subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(dest)], check=True)

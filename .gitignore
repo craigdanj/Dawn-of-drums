@@ -3,3 +3,6 @@
 
 # macOS Finder metadata
 .DS_Store
+
+# Packaged apps (scripts/package.py)
+/dist
