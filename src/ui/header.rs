@@ -34,12 +34,32 @@ impl RightToLeft {
 impl IronRoom {
     pub(super) fn header(&mut self, ui: &mut Ui<'_>, rect: Rect) {
         let cy = rect.center().y;
-        let title = font(22.5, 700., ORANGE);
-        let t = ui.text(
-            Pos2::new(rect.left() + 6., cy),
+        // The sun-drum mark, then the name: DAWN in sunrise gold, a small
+        // OF, DRUMS in the copper accent.
+        let mut x = rect.left() + 2.;
+        if let Some(logo) = &self.logo {
+            let mark = Rect::from_min_size(Pos2::new(x, cy - 22.), Vec2::new(53., 44.));
+            ui.svg(logo, mark);
+            x = mark.right() + 8.;
+        }
+        let dawn = ui.text(
+            Pos2::new(x, cy),
             Align2::LEFT_CENTER,
-            "DAWN OF DRUMS",
-            &title,
+            "DAWN",
+            &font(22.5, 800., Color32::from_rgb(0xFF, 0xC2, 0x4D)),
+        );
+        let dim = ui.theme().palette.text_dim;
+        let of = ui.text(
+            Pos2::new(dawn.right() + 6., cy + 1.),
+            Align2::LEFT_CENTER,
+            "OF",
+            &font(12., 700., dim),
+        );
+        let t = ui.text(
+            Pos2::new(of.right() + 6., cy),
+            Align2::LEFT_CENTER,
+            "DRUMS",
+            &font(22.5, 800., ORANGE),
         );
         caption(
             ui,
@@ -47,20 +67,6 @@ impl IronRoom {
             Align2::LEFT_CENTER,
             "ACOUSTIC DRUM STUDIO",
         );
-        let name = self
-            .project_path
-            .as_ref()
-            .and_then(|p| p.file_stem())
-            .map_or("Untitled session".to_string(), |s| {
-                s.to_string_lossy().to_string()
-            });
-        let bar = Rect::from_min_size(Pos2::new(t.right() + 190., cy - 17.), Vec2::new(300., 34.));
-        match PresetBar::new(&name).arrows(false).show(ui, bar) {
-            Some(PresetAction::Save) => self.save(false),
-            Some(PresetAction::Load | PresetAction::Browse) => self.open(None),
-            _ => {}
-        }
-
         let mut row = RightToLeft {
             x: rect.right() - 4.,
             cy,
@@ -105,6 +111,28 @@ impl IronRoom {
             self.project.patterns[0].events.clear();
             self.project_path = None;
             self.sound_changed();
+        }
+
+        // The session bar goes in the space left between the tagline and
+        // the buttons: 300 wide where it fits, narrower in a small window.
+        let name = self
+            .project_path
+            .as_ref()
+            .and_then(|p| p.file_stem())
+            .map_or("Untitled session".to_string(), |s| {
+                s.to_string_lossy().to_string()
+            });
+        let room_left = t.right() + 160.;
+        let room_right = row.x - 16.;
+        let left = (t.right() + 190.).min(room_right - 300.).max(room_left);
+        let width = (room_right - left).min(300.);
+        if width >= 160. {
+            let bar = Rect::from_min_size(Pos2::new(left, cy - 17.), Vec2::new(width, 34.));
+            match PresetBar::new(&name).arrows(false).show(ui, bar) {
+                Some(PresetAction::Save) => self.save(false),
+                Some(PresetAction::Load | PresetAction::Browse) => self.open(None),
+                _ => {}
+            }
         }
     }
 

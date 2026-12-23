@@ -68,6 +68,9 @@ const MIX_NAMES: [&str; 6] = [
     "Crisp funk",
 ];
 
+/// The header mark, also the centre of the app icon.
+const LOGO: &str = include_str!("../../docs/logo/dawn-of-drums-mark.svg");
+
 /// The Dawn of Drums look: the skeuomorphic skin on a graphite palette
 /// with a copper accent.
 fn iron_theme() -> Theme {
@@ -254,6 +257,8 @@ pub struct IronRoom {
     kit_view: usize,
     /// The kit picture, decoded on first use (or why it couldn't be).
     kit_photo: Option<std::result::Result<ichos::vello::Image, String>>,
+    /// The sun-drum mark beside the name in the header.
+    logo: Option<ichos::vello::Svg>,
     /// When the last frame was drawn, to fade meters at the same speed at any
     /// frame rate.
     last_frame: Instant,
@@ -315,6 +320,7 @@ impl IronRoom {
             flash: [0.; LANES],
             kit_view: 0,
             kit_photo: None,
+            logo: ichos::vello::Svg::from_str(LOGO).ok(),
             last_frame: Instant::now(),
         };
         if no_audio {
@@ -993,6 +999,15 @@ mod tests {
             );
             if let Some(dir) = &out {
                 shot.save_png(&dir.join(format!("{name}.png"))).unwrap();
+            }
+        }
+        // The smallest window still fits the header and every panel.
+        app.tab = 0;
+        if let Some(shot) =
+            ichos::vello::offscreen::render(MIN_SIZE, 2., iron_theme(), |ui| app.draw(ui, false))
+        {
+            if let Some(dir) = &out {
+                shot.save_png(&dir.join("kit-smallest.png")).unwrap();
             }
         }
     }

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17151C"/><stop offset="0.62" stop-color="#2A1C22"/><stop offset="1" stop-color="#4A2316"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="256" cy="318" r="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF8A3D" stop-opacity="0.55"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="head" cx="256" cy="318" r="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF1B8"/><stop offset="0.5" stop-color="#FFC24D"/><stop offset="1" stop-color="#F0702A"/>
+    </radialGradient>
+    <linearGradient id="hoop" x1="0" y1="190" x2="0" y2="318" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6C27A"/><stop offset="1" stop-color="#B4542A"/>
+    </linearGradient>
+    <linearGradient id="ray" x1="0" y1="40" x2="0" y2="318" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD36B" stop-opacity="0.15"/><stop offset="1" stop-color="#FF9A3D"/>
+    </linearGradient>
+    <linearGradient id="stick" x1="0" y1="110" x2="0" y2="318" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F3D9A4"/><stop offset="1" stop-color="#B98A52"/>
+    </linearGradient>
+    <linearGradient id="horizon" x1="92" y1="0" x2="420" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF8A3D" stop-opacity="0"/><stop offset="0.5" stop-color="#FFD07A"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#glow)"/>
+  <rect x="17" y="17" width="478" height="478" rx="107" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+  <path d="M118.3 308.7 L56.5 286.4 L122.2 284.3 Z" fill="url(#ray)" opacity="0.95"/>
+  <path d="M126.4 270.6 L96.8 243.1 L136.9 248.3 Z" fill="url(#ray)" opacity="0.6"/>
+  <path d="M144.8 236.3 L104.5 184.4 L161.0 217.9 Z" fill="url(#ray)" opacity="0.95"/>
+  <path d="M172.0 208.5 L161.7 169.4 L192.7 195.3 Z" fill="url(#ray)" opacity="0.6"/>
+  <path d="M205.8 189.4 L199.6 124.0 L229.5 182.6 Z" fill="url(#ray)" opacity="0.95"/>
+  <path d="M243.7 180.6 L256.0 142.0 L268.3 180.6 Z" fill="url(#ray)" opacity="0.6"/>
+  <path d="M282.5 182.6 L312.4 124.0 L306.2 189.4 Z" fill="url(#ray)" opacity="0.95"/>
+  <path d="M319.3 195.3 L350.3 169.4 L340.0 208.5 Z" fill="url(#ray)" opacity="0.6"/>
+  <path d="M351.0 217.9 L407.5 184.4 L367.2 236.3 Z" fill="url(#ray)" opacity="0.95"/>
+  <path d="M375.1 248.3 L415.2 243.1 L385.6 270.6 Z" fill="url(#ray)" opacity="0.6"/>
+  <path d="M389.8 284.3 L455.5 286.4 L393.7 308.7 Z" fill="url(#ray)" opacity="0.95"/>
+  <path d="M230.9 283.7 L396.3 136.3 L390.5 129.5 L221.1 272.3 Z" fill="url(#stick)"/>
+  <ellipse cx="399.7" cy="127.5" rx="9" ry="7" transform="rotate(-40.9 399.7 127.5)" fill="#F3D9A4"/>
+  <path d="M290.9 272.3 L121.5 129.5 L115.7 136.3 L281.1 283.7 Z" fill="url(#stick)"/>
+  <ellipse cx="112.3" cy="127.5" rx="9" ry="7" transform="rotate(-139.1 112.3 127.5)" fill="#F3D9A4"/>
+  <path d="M126.0 318.0 A130.0 130.0 0 0 1 386.0 318.0 Z" fill="#7A3418"/>
+  <path d="M138.0 318.0 A118.0 118.0 0 0 1 374.0 318.0 Z" fill="url(#head)"/>
+  <path d="M162.0 318.0 A94.0 94.0 0 0 1 350.0 318.0" fill="none" stroke="#FFF3CF" stroke-opacity="0.45" stroke-width="3"/>
+  <path d="M132.0 318.0 A124.0 124.0 0 0 1 380.0 318.0" fill="none" stroke="url(#hoop)" stroke-width="13"/>
+  <rect x="121.8" y="279.0" width="14" height="24" rx="5" fill="#E8B067" stroke="#6B2C12" stroke-width="2.5" transform="rotate(282.0 128.8 291.0)"/>
+  <rect x="146.6" y="226.0" width="14" height="24" rx="5" fill="#E8B067" stroke="#6B2C12" stroke-width="2.5" transform="rotate(308.0 153.6 238.0)"/>
+  <rect x="192.0" y="189.2" width="14" height="24" rx="5" fill="#E8B067" stroke="#6B2C12" stroke-width="2.5" transform="rotate(334.0 199.0 201.2)"/>
+  <rect x="249.0" y="176.0" width="14" height="24" rx="5" fill="#E8B067" stroke="#6B2C12" stroke-width="2.5" transform="rotate(360.0 256.0 188.0)"/>
+  <rect x="306.0" y="189.2" width="14" height="24" rx="5" fill="#E8B067" stroke="#6B2C12" stroke-width="2.5" transform="rotate(386.0 313.0 201.2)"/>
+  <rect x="351.4" y="226.0" width="14" height="24" rx="5" fill="#E8B067" stroke="#6B2C12" stroke-width="2.5" transform="rotate(412.0 358.4 238.0)"/>
+  <rect x="376.2" y="279.0" width="14" height="24" rx="5" fill="#E8B067" stroke="#6B2C12" stroke-width="2.5" transform="rotate(438.0 383.2 291.0)"/>
+  <rect x="92.0" y="318.0" width="328.0" height="11" rx="5.5" fill="url(#horizon)"/>
+  <rect x="151.0" y="342.0" width="210" height="9" rx="4.5" fill="#FF8A3D" opacity="0.85"/>
+  <rect x="176.0" y="361.0" width="160" height="8" rx="4.0" fill="#FF8A3D" opacity="0.6"/>
+  <rect x="202.0" y="380.0" width="108" height="7" rx="3.5" fill="#FF8A3D" opacity="0.4"/>
+  <rect x="226.0" y="399.0" width="60" height="6" rx="3.0" fill="#FF8A3D" opacity="0.25"/>
+</svg>
