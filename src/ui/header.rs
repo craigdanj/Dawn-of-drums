@@ -44,6 +44,9 @@ impl IronRoom {
                 self.about = true;
             }
             ui.tooltip(badge, "About Dawn of Drums");
+            if ui.hovers(badge) {
+                ui.set_cursor(ichos::vello::MouseCursor::Hand);
+            }
             x = badge.right() + 10.;
         }
         let dawn = ui.text(
