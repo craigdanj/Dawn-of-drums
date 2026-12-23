@@ -2,7 +2,7 @@
   "version": "0.1.0",
   "files": {
     ".gitignore": "e2c293116c9cd5650848b74d8e9ec712391d200b880143a25415259acfa2dfaa",
-    "CHANGELOG.md": "935a5893782773121b6f2492a9176e9b65dce0e4bffe7f5c9e8d3357785e5059",
+    "CHANGELOG.md": "3d8165e720d9a9745e48007afd3034cad64127fb066226ee5c74e82570ab1965",
     "Cargo.lock": "503e3dbd36463f0d40878acc74b0d2b5dd2e480f811aa3c14775c1d0e63cd267",
     "Cargo.toml": "cd5ae4e5c96af4d867f0709697232d39720ab06a1889f5c6e456e4ab02f8b97a",
     "LICENSE": "f49f236fa6c681acddb7522d34a973ef2280631aeffa5d032f427b41adc050cf",
@@ -11,7 +11,7 @@
     "assets/SAMPLE-README.md": "99cc47377bf28de010d1fe5074a51a7dd8296745bf461af734fadb46689cbd13",
     "assets/checksums.json": "6c4961d3cfcd1c96768a5ef763df4e80266cc9c7fff032dce55fad96d8305c33",
     "assets/kit/overhead.png": "eb33d9d15bdfcd7de46bc39893a33158a3916f22cd18a284c3549e846697e1d0",
-    "assets/library.json": "5375c99912743ad885a628d1f36ca86031eefb87d04f1f9a436b1ccf2323c63c",
+    "assets/library.json": "727f906b3aef2b7912873975884d1b684c0f1199675fb1953cd2959e89c728a5",
     "assets/samples.json": "840a7dd7038feec24897bc221a0cffc5a9d5e4e45b5d5c1c043cd30b76a9f78c",
     "assets/samples/bellchime_F_1.mp3": "2d03f2901eedb15024748e8097cbbd1fca8aa12f4389c3405ef3310d9ec74eb8",
     "assets/samples/bellchime_F_2.mp3": "a2382e0442f225c602b01a83fa57cc63e13f713a4f4eabeb34620be0e3d54e61",
@@ -252,9 +252,9 @@
     "src/ui/kit.rs": "b904b42d0583720159d7153726ac0cd05d0451fb670eebd5d761367721288a36",
     "src/ui/kit_view.rs": "c2194c3bc11cfc460641baee4e54bfd482da5ab0c7a03ce84232819dc76f193b",
     "src/ui/mixer.rs": "cc1fdde6e500b3d786fb404a29911361334e75cd8304169a2f47d6c7014e235e",
-    "src/ui/mod.rs": "cf67b42b3edfb4111834abb4b766a754088f21969084d49f9a52c5711a616380",
+    "src/ui/mod.rs": "64e098f5a29d0f5d1865a10ec9da0326da35c9addf3944b9aade0d109b623196",
     "src/ui/settings.rs": "4e9dd4fd616af2df14d8722b30950c02ca5a20a615b6e11b91d534d17e3c152e",
     "src/ui/song.rs": "4d3d828bb300248e3f688b0f721add50d387d4a510d07af6e3ecb7f860dc59ef",
-    "tests/audio_workflows.rs": "061ec0b56f7ced2023131d95c84a8ea4b5fe7aa6aa19cadf7732db287f2f3c65"
+    "tests/audio_workflows.rs": "03f2d5b9d684f56141bac23c2e523b61b6ff5e18dde7e96465806e34cbf9b77d"
   }
 }
