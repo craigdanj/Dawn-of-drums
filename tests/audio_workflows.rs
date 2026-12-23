@@ -308,6 +308,26 @@ fn a_song_loads_one_pattern_per_groove_and_plays_its_sections_in_order() {
 }
 
 #[test]
+fn every_factory_song_loads_into_a_valid_project_of_song_length() {
+    let c = factory();
+    assert!(c.songs.len() >= 50, "{} songs", c.songs.len());
+    for song in &c.songs {
+        let mut p = Project::factory(&c);
+        p.load_song(song, &c);
+        p.validate(&c).unwrap();
+        let s = Schedule::build(&p, &c).unwrap();
+        assert!(!s.hits.is_empty(), "{} is silent", song.name);
+        let seconds = c.song_seconds(song);
+        assert!(
+            (120. ..=270.).contains(&seconds),
+            "{} runs {seconds:.0} s",
+            song.name
+        );
+        assert!((s.length * 15. / s.bpm - seconds).abs() < 1e-6);
+    }
+}
+
+#[test]
 fn wav_export_is_finite_has_expected_duration_and_refuses_overwrite() {
     let c = fixture();
     let mut p = Project::factory(&c);

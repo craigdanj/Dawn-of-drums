@@ -1,0 +1,4970 @@
+{
+ "songs": [
+  {
+   "name": "Daybreak Highway",
+   "genre": "Rock",
+   "style": "Studio Rock",
+   "bpm": 112,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-studio-rock-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-studio-rock-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-studio-rock-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-studio-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-studio-rock-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-studio-rock-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-studio-rock-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-studio-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-studio-rock-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-studio-rock-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-studio-rock-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-studio-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-studio-rock-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-studio-rock-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-studio-rock-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Amber Signal",
+   "genre": "Rock",
+   "style": "Studio Rock",
+   "bpm": 112,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-studio-rock-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-studio-rock-2-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-studio-rock-fill-1-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-studio-rock-7-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-studio-rock-fill-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-studio-rock-2-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-studio-rock-fill-3-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-studio-rock-7-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-studio-rock-fill-0-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-studio-rock-4-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-studio-rock-fill-2-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-studio-rock-7-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-studio-rock-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-studio-rock-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-studio-rock-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Iron Sunrise",
+   "genre": "Rock",
+   "style": "Hard Rock",
+   "bpm": 124,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-hard-rock-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-hard-rock-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-hard-rock-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-hard-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-hard-rock-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-hard-rock-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-hard-rock-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-hard-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-hard-rock-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-hard-rock-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-hard-rock-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-hard-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-hard-rock-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-hard-rock-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-hard-rock-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Burning Horizon",
+   "genre": "Rock",
+   "style": "Hard Rock",
+   "bpm": 124,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-hard-rock-fill-2-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-hard-rock-2-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-hard-rock-fill-1-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-hard-rock-7-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-hard-rock-fill-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-hard-rock-2-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-hard-rock-fill-3-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-hard-rock-7-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-hard-rock-fill-0-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-hard-rock-4-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-hard-rock-fill-2-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-hard-rock-7-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-hard-rock-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-hard-rock-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-hard-rock-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Paper Lanterns",
+   "genre": "Rock",
+   "style": "Alternative Rock",
+   "bpm": 108,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-alternative-rock-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-alternative-rock-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-alternative-rock-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-alternative-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-alternative-rock-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-alternative-rock-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-alternative-rock-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-alternative-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-alternative-rock-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-alternative-rock-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-alternative-rock-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-alternative-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-alternative-rock-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-alternative-rock-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-alternative-rock-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Corner Shop Static",
+   "genre": "Rock",
+   "style": "Indie Rock",
+   "bpm": 132,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-indie-rock-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-indie-rock-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-indie-rock-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-indie-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-indie-rock-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-indie-rock-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-indie-rock-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-indie-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-indie-rock-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-indie-rock-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-indie-rock-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-indie-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-indie-rock-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-indie-rock-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-indie-rock-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Last Bus Home",
+   "genre": "Rock",
+   "style": "Pop Punk",
+   "bpm": 174,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-pop-punk-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-pop-punk-0-0",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-pop-punk-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-pop-punk-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-pop-punk-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-pop-punk-0-1",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-pop-punk-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-pop-punk-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-pop-punk-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-pop-punk-2-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-pop-punk-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-pop-punk-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-pop-punk-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-pop-punk-5-2",
+     "repeats": 3
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-pop-punk-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Three Chords at Dawn",
+   "genre": "Rock",
+   "style": "Punk",
+   "bpm": 186,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-punk-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-punk-0-0",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-punk-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-punk-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-punk-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-punk-0-1",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-punk-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-punk-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-punk-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-punk-2-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-punk-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-punk-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-punk-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-punk-5-2",
+     "repeats": 3
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-punk-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Midnight Before Morning",
+   "genre": "Blues",
+   "style": "Slow Blues",
+   "bpm": 68,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-slow-blues-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-slow-blues-0-0",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Head",
+     "groove": "ir-slow-blues-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-slow-blues-0-1",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-slow-blues-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-slow-blues-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-slow-blues-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Head out",
+     "groove": "ir-slow-blues-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head out",
+     "groove": "ir-slow-blues-0-0",
+     "repeats": 5
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-slow-blues-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Low Lamp Blues",
+   "genre": "Blues",
+   "style": "Slow Blues",
+   "bpm": 68,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-slow-blues-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-slow-blues-2-0",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Head",
+     "groove": "ir-slow-blues-fill-1-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-slow-blues-2-1",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-slow-blues-fill-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-slow-blues-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-slow-blues-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Head out",
+     "groove": "ir-slow-blues-fill-3-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head out",
+     "groove": "ir-slow-blues-2-0",
+     "repeats": 5
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-slow-blues-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Rooster Shuffle",
+   "genre": "Blues",
+   "style": "Blues Shuffle",
+   "bpm": 104,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-blues-shuffle-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-blues-shuffle-0-0",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Head",
+     "groove": "ir-blues-shuffle-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-blues-shuffle-0-1",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-blues-shuffle-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-blues-shuffle-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-blues-shuffle-fill-3-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-blues-shuffle-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Head out",
+     "groove": "ir-blues-shuffle-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Head out",
+     "groove": "ir-blues-shuffle-0-0",
+     "repeats": 5
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-blues-shuffle-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Porch Light Boogie",
+   "genre": "Blues",
+   "style": "Blues Shuffle",
+   "bpm": 104,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-blues-shuffle-fill-2-2",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-blues-shuffle-2-0",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Head",
+     "groove": "ir-blues-shuffle-fill-1-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-blues-shuffle-2-1",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-blues-shuffle-fill-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-blues-shuffle-fill-3-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-9-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-blues-shuffle-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-blues-shuffle-fill-1-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-9-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-blues-shuffle-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Head out",
+     "groove": "ir-blues-shuffle-fill-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Head out",
+     "groove": "ir-blues-shuffle-2-0",
+     "repeats": 5
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-blues-shuffle-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Dust Devil Strut",
+   "genre": "Blues",
+   "style": "Texas Shuffle",
+   "bpm": 128,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-texas-shuffle-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-texas-shuffle-0-0",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Head",
+     "groove": "ir-texas-shuffle-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-texas-shuffle-0-1",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-texas-shuffle-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-texas-shuffle-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-texas-shuffle-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-texas-shuffle-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-texas-shuffle-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-texas-shuffle-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-texas-shuffle-fill-3-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-texas-shuffle-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-texas-shuffle-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-texas-shuffle-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-texas-shuffle-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-texas-shuffle-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-texas-shuffle-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-texas-shuffle-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-texas-shuffle-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Head out",
+     "groove": "ir-texas-shuffle-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head out",
+     "groove": "ir-texas-shuffle-0-0",
+     "repeats": 5
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-texas-shuffle-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Blue Hour Swing",
+   "genre": "Jazz",
+   "style": "Jazz Swing",
+   "bpm": 148,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-jazz-swing-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-jazz-swing-0-0",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Head",
+     "groove": "ir-jazz-swing-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-jazz-swing-0-1",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-3-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-3-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Head out",
+     "groove": "ir-jazz-swing-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head out",
+     "groove": "ir-jazz-swing-0-0",
+     "repeats": 5
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-jazz-swing-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Late Set at the Copper Room",
+   "genre": "Jazz",
+   "style": "Jazz Swing",
+   "bpm": 148,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-jazz-swing-fill-2-2",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-jazz-swing-2-0",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Head",
+     "groove": "ir-jazz-swing-fill-1-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-jazz-swing-2-1",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-3-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-9-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-1-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-9-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-3-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-9-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-jazz-swing-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-jazz-swing-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Head out",
+     "groove": "ir-jazz-swing-fill-1-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head out",
+     "groove": "ir-jazz-swing-2-0",
+     "repeats": 5
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-jazz-swing-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Quick Silver Changes",
+   "genre": "Jazz",
+   "style": "Bebop",
+   "bpm": 188,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-bebop-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-bebop-0-0",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Head",
+     "groove": "ir-bebop-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Head",
+     "groove": "ir-bebop-0-1",
+     "repeats": 5
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-bebop-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-bebop-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-bebop-fill-3-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-bebop-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-bebop-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-bebop-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-bebop-fill-3-1",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Solo",
+     "groove": "ir-bebop-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Solo",
+     "groove": "ir-bebop-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Turnaround into Head out",
+     "groove": "ir-bebop-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Head out",
+     "groove": "ir-bebop-0-0",
+     "repeats": 5
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-bebop-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Waltz for First Light",
+   "genre": "Jazz",
+   "style": "Jazz Waltz",
+   "bpm": 154,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-jazz-waltz-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-jazz-waltz-0-0",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-jazz-waltz-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-jazz-waltz-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-jazz-waltz-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-jazz-waltz-0-1",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-jazz-waltz-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-jazz-waltz-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-jazz-waltz-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-jazz-waltz-2-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-jazz-waltz-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-jazz-waltz-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-jazz-waltz-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-jazz-waltz-5-2",
+     "repeats": 3
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-jazz-waltz-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Seven Suns",
+   "genre": "Progressive",
+   "style": "Progressive 7/8",
+   "bpm": 132,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-progressive-7-8-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-progressive-7-8-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-7-8-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-7-8-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-progressive-7-8-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-progressive-7-8-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-7-8-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-7-8-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-progressive-7-8-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-progressive-7-8-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-7-8-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-7-8-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-progressive-7-8-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-progressive-7-8-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-progressive-7-8-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Clockwork Tide",
+   "genre": "Progressive",
+   "style": "Progressive 7/8",
+   "bpm": 132,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-progressive-7-8-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-progressive-7-8-2-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-7-8-fill-1-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-7-8-7-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-progressive-7-8-fill-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-progressive-7-8-2-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-7-8-fill-3-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-7-8-7-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-progressive-7-8-fill-0-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-progressive-7-8-4-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-7-8-fill-2-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-7-8-7-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-progressive-7-8-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-progressive-7-8-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-progressive-7-8-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Five Gates of Morning",
+   "genre": "Progressive",
+   "style": "Progressive 5/4",
+   "bpm": 122,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-progressive-5-4-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-progressive-5-4-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-5-4-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-5-4-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-progressive-5-4-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-progressive-5-4-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-5-4-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-5-4-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-progressive-5-4-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-progressive-5-4-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-5-4-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-5-4-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-progressive-5-4-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-progressive-5-4-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-progressive-5-4-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Odd Hours",
+   "genre": "Progressive",
+   "style": "Progressive 5/4",
+   "bpm": 122,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-progressive-5-4-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-progressive-5-4-2-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-5-4-fill-1-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-5-4-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-progressive-5-4-fill-2-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-progressive-5-4-2-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-5-4-fill-3-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-5-4-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-progressive-5-4-fill-0-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-progressive-5-4-4-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-progressive-5-4-fill-2-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-progressive-5-4-7-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-progressive-5-4-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-progressive-5-4-7-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-progressive-5-4-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Hummingbird Engine",
+   "genre": "Progressive",
+   "style": "Odd 5/8",
+   "bpm": 142,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-odd-5-8-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-odd-5-8-0-0",
+     "repeats": 12
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-odd-5-8-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-odd-5-8-5-2",
+     "repeats": 8
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-odd-5-8-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-odd-5-8-0-1",
+     "repeats": 12
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-odd-5-8-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-odd-5-8-5-2",
+     "repeats": 8
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-odd-5-8-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-odd-5-8-2-0",
+     "repeats": 8
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-odd-5-8-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-odd-5-8-5-2",
+     "repeats": 8
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-odd-5-8-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-odd-5-8-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-odd-5-8-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Nine Lanterns",
+   "genre": "Progressive",
+   "style": "Odd 9/8",
+   "bpm": 126,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-odd-9-8-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-odd-9-8-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-odd-9-8-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-odd-9-8-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-odd-9-8-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-odd-9-8-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-odd-9-8-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-odd-9-8-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-odd-9-8-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-odd-9-8-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-odd-9-8-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-odd-9-8-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-odd-9-8-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-odd-9-8-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-odd-9-8-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Eleven Steps to the Sea",
+   "genre": "Progressive",
+   "style": "Odd 11/8",
+   "bpm": 136,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-odd-11-8-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-odd-11-8-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-odd-11-8-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-odd-11-8-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-odd-11-8-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-odd-11-8-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-odd-11-8-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-odd-11-8-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-odd-11-8-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-odd-11-8-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-odd-11-8-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-odd-11-8-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-odd-11-8-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-odd-11-8-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-odd-11-8-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Forge of the Dawn",
+   "genre": "Metal",
+   "style": "Heavy Metal",
+   "bpm": 148,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-heavy-metal-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-heavy-metal-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-heavy-metal-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-heavy-metal-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-heavy-metal-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-heavy-metal-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-heavy-metal-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-heavy-metal-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-heavy-metal-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-heavy-metal-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-heavy-metal-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-heavy-metal-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-heavy-metal-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-heavy-metal-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-heavy-metal-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Shrapnel Sky",
+   "genre": "Metal",
+   "style": "Thrash",
+   "bpm": 192,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-thrash-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-thrash-0-0",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-thrash-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-thrash-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-thrash-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-thrash-0-1",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-thrash-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-thrash-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-thrash-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-thrash-2-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-thrash-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-thrash-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-thrash-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-thrash-5-2",
+     "repeats": 3
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-thrash-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Breaking Daylight",
+   "genre": "Metal",
+   "style": "Metalcore",
+   "bpm": 150,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-metalcore-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-metalcore-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-metalcore-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-metalcore-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-metalcore-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-metalcore-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-metalcore-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-metalcore-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-metalcore-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-metalcore-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-metalcore-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-metalcore-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-metalcore-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-metalcore-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-metalcore-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Polymeter Machine",
+   "genre": "Metal",
+   "style": "Djent",
+   "bpm": 136,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-djent-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-djent-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-djent-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-djent-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-djent-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-djent-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-djent-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-djent-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-djent-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-djent-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-djent-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-djent-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-djent-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-djent-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-djent-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Slow Eclipse",
+   "genre": "Metal",
+   "style": "Doom",
+   "bpm": 66,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-doom-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-doom-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-doom-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-doom-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-doom-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-doom-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-doom-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-doom-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-doom-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-doom-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-doom-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-doom-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-doom-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-doom-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-doom-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Black Sun Storm",
+   "genre": "Metal",
+   "style": "Blast Beats",
+   "bpm": 210,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-blast-beats-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-blast-beats-0-0",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-blast-beats-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-blast-beats-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-blast-beats-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-blast-beats-0-0",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-blast-beats-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-blast-beats-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-blast-beats-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-blast-beats-2-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-blast-beats-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-blast-beats-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-blast-beats-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-blast-beats-5-2",
+     "repeats": 3
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-blast-beats-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Sunup Strut",
+   "genre": "Funk",
+   "style": "Funk",
+   "bpm": 102,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-funk-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-funk-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-funk-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-funk-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-funk-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-funk-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-funk-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-funk-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-funk-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-funk-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-funk-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-funk-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-funk-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-funk-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-funk-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Straight Line Groove",
+   "genre": "Funk",
+   "style": "Linear Funk",
+   "bpm": 108,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-linear-funk-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-linear-funk-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-linear-funk-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-linear-funk-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-linear-funk-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-linear-funk-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-linear-funk-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-linear-funk-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-linear-funk-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-linear-funk-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-linear-funk-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-linear-funk-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-linear-funk-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-linear-funk-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-linear-funk-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Lagos Morning",
+   "genre": "Funk",
+   "style": "Afrobeat",
+   "bpm": 112,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-afrobeat-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-afrobeat-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-afrobeat-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-afrobeat-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-afrobeat-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-afrobeat-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-afrobeat-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-afrobeat-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-afrobeat-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-afrobeat-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-afrobeat-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-afrobeat-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-afrobeat-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-afrobeat-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-afrobeat-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Sweet Early Light",
+   "genre": "Soul",
+   "style": "Soul",
+   "bpm": 94,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-soul-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-soul-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-soul-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-soul-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-soul-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-soul-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-soul-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-soul-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-soul-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-soul-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-soul-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-soul-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-soul-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-soul-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-soul-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Dancing on the Corner",
+   "genre": "Soul",
+   "style": "Motown",
+   "bpm": 126,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-motown-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-motown-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-motown-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-motown-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-motown-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-motown-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-motown-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-motown-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-motown-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-motown-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-motown-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-motown-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-motown-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-motown-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-motown-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Velvet Morning",
+   "genre": "Soul",
+   "style": "R&B",
+   "bpm": 86,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-r-b-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-r-b-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-r-b-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-r-b-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-r-b-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-r-b-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-r-b-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-r-b-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-r-b-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-r-b-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-r-b-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-r-b-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-r-b-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-r-b-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-r-b-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Honey and Smoke",
+   "genre": "Soul",
+   "style": "Neo-Soul",
+   "bpm": 78,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-neo-soul-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-neo-soul-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-neo-soul-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-neo-soul-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-neo-soul-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-neo-soul-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-neo-soul-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-neo-soul-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-neo-soul-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-neo-soul-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-neo-soul-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-neo-soul-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-neo-soul-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-neo-soul-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-neo-soul-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Golden Hour",
+   "genre": "Pop",
+   "style": "Pop",
+   "bpm": 116,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-pop-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-pop-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-pop-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-pop-6-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-pop-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-pop-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-pop-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-pop-6-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-pop-fill-0-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-pop-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-pop-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-pop-6-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-pop-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-pop-6-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-pop-fill-0-3",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Lanterns in the Rain",
+   "genre": "Pop",
+   "style": "Ballad",
+   "bpm": 72,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-ballad-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-ballad-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-ballad-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-ballad-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-ballad-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-ballad-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-ballad-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-ballad-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-ballad-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-ballad-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-ballad-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-ballad-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-ballad-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-ballad-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-ballad-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "City Wakes Up",
+   "genre": "Hip-Hop",
+   "style": "Hip-Hop",
+   "bpm": 92,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-hip-hop-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-hip-hop-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-hip-hop-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-hip-hop-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-hip-hop-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-hip-hop-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-hip-hop-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-hip-hop-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-hip-hop-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-hip-hop-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-hip-hop-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-hip-hop-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-hip-hop-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-hip-hop-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-hip-hop-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Dusty Crates",
+   "genre": "Hip-Hop",
+   "style": "Boom Bap",
+   "bpm": 88,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-boom-bap-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-boom-bap-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-boom-bap-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-boom-bap-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-boom-bap-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-boom-bap-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-boom-bap-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-boom-bap-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-boom-bap-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-boom-bap-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-boom-bap-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-boom-bap-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-boom-bap-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-boom-bap-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-boom-bap-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Neon Rooftops",
+   "genre": "Hip-Hop",
+   "style": "Trap Kit",
+   "bpm": 140,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-trap-kit-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-trap-kit-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-trap-kit-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-trap-kit-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-trap-kit-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-trap-kit-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-trap-kit-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-trap-kit-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-trap-kit-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-trap-kit-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-trap-kit-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-trap-kit-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-trap-kit-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-trap-kit-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-trap-kit-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Mirrorball Sunrise",
+   "genre": "Electronic",
+   "style": "Disco",
+   "bpm": 120,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-disco-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-disco-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-disco-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-disco-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-disco-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-disco-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-disco-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-disco-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-disco-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-disco-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-disco-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-disco-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-disco-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-disco-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-disco-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Four to the Dawn",
+   "genre": "Electronic",
+   "style": "House Kit",
+   "bpm": 124,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-house-kit-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-house-kit-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-house-kit-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-house-kit-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-house-kit-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-house-kit-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-house-kit-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-house-kit-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-house-kit-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-house-kit-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-house-kit-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-house-kit-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-house-kit-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-house-kit-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-house-kit-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Night Train Rush",
+   "genre": "Electronic",
+   "style": "Drum & Bass",
+   "bpm": 172,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-drum-bass-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-drum-bass-0-0",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-drum-bass-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-drum-bass-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-drum-bass-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-drum-bass-0-1",
+     "repeats": 9
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-drum-bass-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-drum-bass-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-drum-bass-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-drum-bass-2-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-drum-bass-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-drum-bass-5-2",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-drum-bass-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-drum-bass-5-2",
+     "repeats": 3
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-drum-bass-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Broken Daylight",
+   "genre": "Electronic",
+   "style": "Breakbeat",
+   "bpm": 132,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-breakbeat-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-breakbeat-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-breakbeat-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-breakbeat-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-breakbeat-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-breakbeat-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-breakbeat-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-breakbeat-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-breakbeat-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-breakbeat-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-breakbeat-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-breakbeat-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-breakbeat-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-breakbeat-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-breakbeat-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Island Daybreak",
+   "genre": "World",
+   "style": "Reggae",
+   "bpm": 82,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-reggae-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-reggae-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-reggae-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-reggae-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-reggae-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-reggae-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-reggae-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-reggae-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-reggae-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-reggae-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-reggae-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-reggae-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-reggae-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-reggae-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-reggae-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Easy Tide",
+   "genre": "World",
+   "style": "One Drop",
+   "bpm": 76,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-one-drop-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-one-drop-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-one-drop-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-one-drop-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-one-drop-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-one-drop-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-one-drop-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-one-drop-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-one-drop-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-one-drop-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-one-drop-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-one-drop-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-one-drop-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-one-drop-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-one-drop-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Upstroke Sunrise",
+   "genre": "World",
+   "style": "Ska",
+   "bpm": 148,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-ska-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-ska-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-ska-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-ska-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-ska-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-ska-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-ska-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-ska-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-ska-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-ska-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-ska-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-ska-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-ska-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-ska-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-ska-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Ipanema Mist",
+   "genre": "World",
+   "style": "Bossa Nova",
+   "bpm": 132,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-bossa-nova-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-bossa-nova-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-bossa-nova-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-bossa-nova-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-bossa-nova-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-bossa-nova-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-bossa-nova-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-bossa-nova-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-bossa-nova-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-bossa-nova-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-bossa-nova-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-bossa-nova-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-bossa-nova-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-bossa-nova-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-bossa-nova-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Carnival Dawn",
+   "genre": "World",
+   "style": "Samba",
+   "bpm": 104,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-samba-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-samba-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-samba-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-samba-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-samba-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-samba-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-samba-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-samba-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-samba-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-samba-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-samba-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-samba-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-samba-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-samba-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-samba-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Sertao Road",
+   "genre": "World",
+   "style": "Baiao",
+   "bpm": 96,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-baiao-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-baiao-0-0",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-baiao-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-baiao-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-baiao-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-baiao-0-1",
+     "repeats": 3
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-baiao-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-baiao-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-baiao-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-baiao-2-0",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-baiao-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-baiao-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-baiao-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-baiao-5-2",
+     "repeats": 1
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-baiao-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Havana Light",
+   "genre": "World",
+   "style": "Songo",
+   "bpm": 108,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-songo-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-songo-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-songo-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-songo-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-songo-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-songo-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-songo-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-songo-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-songo-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-songo-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-songo-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-songo-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-songo-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-songo-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-songo-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Salsa at Sunrise",
+   "genre": "World",
+   "style": "Cascara",
+   "bpm": 116,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-cascara-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-cascara-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-cascara-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-cascara-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-cascara-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-cascara-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-cascara-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-cascara-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-cascara-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-cascara-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-cascara-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-cascara-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-cascara-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-cascara-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-cascara-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Bembe at First Light",
+   "genre": "World",
+   "style": "Afro-Cuban 6/8",
+   "bpm": 114,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-afro-cuban-6-8-intro-0",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-afro-cuban-6-8-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-afro-cuban-6-8-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-afro-cuban-6-8-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-afro-cuban-6-8-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-afro-cuban-6-8-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-afro-cuban-6-8-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-afro-cuban-6-8-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-afro-cuban-6-8-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-afro-cuban-6-8-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-afro-cuban-6-8-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-afro-cuban-6-8-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-afro-cuban-6-8-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-afro-cuban-6-8-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-afro-cuban-6-8-ending-0",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Two Lane Morning",
+   "genre": "Country",
+   "style": "Country Rock",
+   "bpm": 118,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-country-rock-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-country-rock-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-country-rock-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-country-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-country-rock-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-country-rock-0-1",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-country-rock-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-country-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-country-rock-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-country-rock-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-country-rock-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-country-rock-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-country-rock-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-country-rock-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-country-rock-ending-1",
+     "repeats": 1
+    }
+   ]
+  },
+  {
+   "name": "Freight Line Sunrise",
+   "genre": "Country",
+   "style": "Country Train",
+   "bpm": 156,
+   "sections": [
+    {
+     "label": "Intro",
+     "groove": "ir-country-train-fill-1-2",
+     "repeats": 1
+    },
+    {
+     "label": "Verse",
+     "groove": "ir-country-train-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-country-train-fill-0-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-country-train-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Verse 2",
+     "groove": "ir-country-train-fill-1-1",
+     "repeats": 1
+    },
+    {
+     "label": "Verse 2",
+     "groove": "ir-country-train-0-0",
+     "repeats": 6
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-country-train-fill-2-0",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-country-train-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Bridge",
+     "groove": "ir-country-train-fill-3-2",
+     "repeats": 1
+    },
+    {
+     "label": "Bridge",
+     "groove": "ir-country-train-2-0",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Chorus",
+     "groove": "ir-country-train-fill-1-3",
+     "repeats": 1
+    },
+    {
+     "label": "Chorus",
+     "groove": "ir-country-train-5-2",
+     "repeats": 4
+    },
+    {
+     "label": "Fill into Outro",
+     "groove": "ir-country-train-fill-0-1",
+     "repeats": 1
+    },
+    {
+     "label": "Outro",
+     "groove": "ir-country-train-5-2",
+     "repeats": 2
+    },
+    {
+     "label": "Ending",
+     "groove": "ir-country-train-ending-1",
+     "repeats": 1
+    }
+   ]
+  }
+ ]
+}
