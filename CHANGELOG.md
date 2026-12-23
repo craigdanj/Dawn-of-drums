@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added twelve hand-written jam tracks to play along to, under a new Jam genre: Last Call (slow blues), Stay on the One (funk vamp), Salt Air (bossa nova), Dusty Crates (boom bap), Lean Into It (half-time shuffle), Sunday Best (Motown soul), Mirrorball (disco), Boxcar (country train), Parade Route (second line), Paper Boats (jazz waltz), Concrete (half-time heavy) and Odd One Out (easy 7/8). Each starts with a count-in.
 - Added eight more hand-written songs: Slow Honey (neo soul), Long Division (math rock), The Lighthouse Keeper and Glass Machinery (progressive), Shade Tree (reggae), Lagos After Dark (Afrobeats), Chrome and Neon (80s rock) and Leave the Porch Light On (ballad).
 - Renamed the six songs to suit their beats: Hold Your Breath, Kick the Door In, Orbit in Seven, Late for Dinner, Quarter Past Midnight and Mud on My Boots.
 - Fixed swing, shuffle and triplet grooves in the library playing almost straight: their swung hits now sit on the triplet.
