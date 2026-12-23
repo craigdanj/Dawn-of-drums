@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use iron_room_soniclaw::{
+use dawn_of_drums::{
     content::{find_assets, Content},
     model::{Pattern, Project},
     Result,
@@ -70,7 +70,7 @@ fn run() -> Result<()> {
                 .map(|s| s.parse::<u32>())
                 .transpose()?
                 .unwrap_or(44100);
-            let frames = iron_room_soniclaw::export::wav(
+            let frames = dawn_of_drums::export::wav(
                 content.clone(),
                 &project,
                 &PathBuf::from(&path),
@@ -81,7 +81,7 @@ fn run() -> Result<()> {
             println!("Rendered {frames} stereo frames to {path}");
         }
         if let Some(path) = midi {
-            let hits = iron_room_soniclaw::export::midi(&content, &project, &PathBuf::from(&path))?;
+            let hits = dawn_of_drums::export::midi(&content, &project, &PathBuf::from(&path))?;
             println!("Exported {hits} hits to {path}");
         }
         return Ok(());
@@ -90,7 +90,7 @@ fn run() -> Result<()> {
     {
         let no_audio = args.iter().any(|a| a == "--no-audio");
         let smoke = value("--ui-smoke")?.map(PathBuf::from);
-        iron_room_soniclaw::ui::run(iron_room_soniclaw::ui::IronRoom::new(
+        dawn_of_drums::ui::run(dawn_of_drums::ui::IronRoom::new(
             content, project, no_audio, smoke,
         ))
     }

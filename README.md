@@ -31,7 +31,7 @@ cargo run --release --locked
 
 **macOS:** install Xcode Command Line Tools (`xcode-select --install`), then run `python3 scripts/package.py`. This produces `dist/Iron Room.app`, including the factory assets. The app is unsigned; Developer ID signing and notarization are not included.
 
-**Windows:** install the Rust MSVC toolchain and Visual Studio's **Desktop development with C++** workload. Run `python scripts/package.py`; keep `assets` beside `iron-room.exe` inside the generated portable folder. ASIO integration is not included; native output uses CPAL's configured platform backend, through Ichos.
+**Windows:** install the Rust MSVC toolchain and Visual Studio's **Desktop development with C++** workload. Run `python scripts/package.py`; keep `assets` beside `dawn-of-drums.exe` inside the generated portable folder. ASIO integration is not included; native output uses CPAL's configured platform backend, through Ichos.
 
 **Linux:** install `build-essential pkg-config libasound2-dev libxkbcommon-dev libxkbcommon-x11-dev`. A working X11/XWayland desktop and a Vulkan or OpenGL driver (for wgpu) are required for this app's native UI. Run `python3 scripts/package.py` to create a portable folder. System GUI/audio libraries are not bundled.
 

@@ -1,5 +1,5 @@
 [package]
-name = "iron-room-soniclaw"
+name = "dawn-of-drums"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.100"
@@ -29,5 +29,5 @@ lto = "thin"
 codegen-units = 1
 
 [[bin]]
-name = "iron-room"
+name = "dawn-of-drums"
 path = "src/main.rs"

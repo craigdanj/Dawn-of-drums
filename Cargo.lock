@@ -997,6 +997,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
+name = "dawn-of-drums"
+version = "0.1.0"
+dependencies = [
+ "allocation-counter",
+ "base64 0.22.1",
+ "ichos",
+ "rfd",
+ "rtrb 0.3.5",
+ "serde",
+ "serde_json",
+ "symphonia",
+]
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2227,20 +2241,6 @@ checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
 dependencies = [
  "equivalent",
  "hashbrown 0.17.1",
-]
-
-[[package]]
-name = "iron-room-soniclaw"
-version = "0.1.0"
-dependencies = [
- "allocation-counter",
- "base64 0.22.1",
- "ichos",
- "rfd",
- "rtrb 0.3.5",
- "serde",
- "serde_json",
- "symphonia",
 ]
 
 [[package]]

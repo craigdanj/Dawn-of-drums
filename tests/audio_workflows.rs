@@ -2,7 +2,7 @@ use ichos::{
     io::{midi_file::MidiFile, SampleFormat, WavReader, WavWriter},
     Event, EventKind,
 };
-use iron_room_soniclaw::{
+use dawn_of_drums::{
     content::{Content, Library, Sample},
     engine::DrumProcessor,
     export,
@@ -84,7 +84,7 @@ fn render(c: Arc<Content>, p: &Project, frames: usize, parts: &[usize]) -> Vec<f
     out
 }
 fn temp(name: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("iron-room-test-{}-{name}", std::process::id()))
+    std::env::temp_dir().join(format!("dawn-of-drums-test-{}-{name}", std::process::id()))
 }
 
 #[test]

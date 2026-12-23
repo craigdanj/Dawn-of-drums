@@ -14,7 +14,7 @@ args = parser.parse_args()
 if not args.skip_build:
     subprocess.run(['cargo', 'build', '--release', '--locked'], cwd=root, check=True)
 system = platform.system()
-exe = root / 'target' / 'release' / ('iron-room.exe' if system == 'Windows' else 'iron-room')
+exe = root / 'target' / 'release' / ('dawn-of-drums.exe' if system == 'Windows' else 'dawn-of-drums')
 if not exe.is_file():
     raise SystemExit(f'Binary not found: {exe}')
 dist = root / 'dist'
@@ -27,7 +27,7 @@ if system == 'Darwin':
     resources = dest / 'Contents' / 'Resources'
     bindir.mkdir(parents=True)
     resources.mkdir(parents=True)
-    shutil.copy2(exe, bindir / 'iron-room')
+    shutil.copy2(exe, bindir / 'dawn-of-drums')
     shutil.copytree(root / 'assets', resources / 'assets')
     shutil.copy2(root / 'LICENSE', resources / 'LICENSE')
     shutil.copy2(root / 'docs' / 'THIRD_PARTY.md', resources / 'THIRD_PARTY.md')
@@ -36,12 +36,12 @@ if system == 'Darwin':
     with (dest / 'Contents' / 'Info.plist').open('wb') as f:
         plistlib.dump({'CFBundleName': 'Dawn of Drums', 'CFBundleDisplayName': 'Dawn of Drums',
                       'CFBundleIdentifier': 'org.ironroom.soniclaw.standalone',
-                      'CFBundleExecutable': 'iron-room', 'CFBundlePackageType': 'APPL',
+                      'CFBundleExecutable': 'dawn-of-drums', 'CFBundlePackageType': 'APPL',
                       'CFBundleShortVersionString': '0.1.0', 'CFBundleVersion': '1',
                       'NSHighResolutionCapable': True, 'LSMinimumSystemVersion': '11.0'}, f)
     subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(dest)], check=True)
 else:
-    dest = dist / f'iron-room-soniclaw-{system.lower()}-{platform.machine()}'
+    dest = dist / f'dawn-of-drums-{system.lower()}-{platform.machine()}'
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir()
