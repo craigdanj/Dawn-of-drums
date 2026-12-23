@@ -40,6 +40,10 @@ impl IronRoom {
         if let Some(logo) = &self.logo {
             let badge = Rect::from_min_size(Pos2::new(x, cy - 23.), Vec2::new(46., 46.));
             ui.painter().image(logo, badge, 0., Color32::WHITE);
+            if ui.pressed_in(badge) {
+                self.about = true;
+            }
+            ui.tooltip(badge, "About Dawn of Drums");
             x = badge.right() + 10.;
         }
         let dawn = ui.text(

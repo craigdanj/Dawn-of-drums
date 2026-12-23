@@ -3,6 +3,7 @@
 //! Text fields, the device settings window and keyboard shortcuts use the
 //! egui overlay that ichos-vello draws over the scene.
 
+mod about;
 mod browser;
 mod editor;
 mod header;
@@ -70,6 +71,8 @@ const MIX_NAMES: [&str; 6] = [
 
 /// The logo badge beside the name in the header: the app icon at 96 px.
 const LOGO: &[u8] = include_bytes!("../../docs/logo/dawn-of-drums-badge.png");
+/// The logo shown large in the About box.
+const ABOUT_LOGO: &[u8] = include_bytes!("../../docs/logo/dawn-of-drums-about.png");
 
 /// The Dawn of Drums look: the skeuomorphic skin on a graphite palette
 /// with a copper accent.
@@ -268,6 +271,10 @@ pub struct IronRoom {
     kit_photo: Option<std::result::Result<ichos::vello::Image, String>>,
     /// The logo badge beside the name in the header.
     logo: Option<ichos::vello::Image>,
+    /// The About box is open (opened by clicking the header logo).
+    about: bool,
+    /// The large logo for the About box.
+    about_logo: Option<ichos::vello::Image>,
     /// When the last frame was drawn, to fade meters at the same speed at any
     /// frame rate.
     last_frame: Instant,
@@ -336,6 +343,8 @@ impl IronRoom {
             kit_view: 0,
             kit_photo: None,
             logo: ichos::vello::Image::from_png(LOGO),
+            about: false,
+            about_logo: ichos::vello::Image::from_png(ABOUT_LOGO),
             last_frame: Instant::now(),
         };
         if no_audio {
@@ -872,12 +881,20 @@ impl IronRoom {
 
         // egui takes the pointer over the settings window, so the panel
         // under it doesn't react.
-        self.header(ui, header);
-        self.transport(ui, transport);
-        self.browser(ui, browser, live);
-        self.pages(ui, center, live);
-        self.mixer(ui, mixer);
-        self.footer(ui, footer);
+        // While the About box is open, the page under it takes no input.
+        let was_open = self.about;
+        let covers: &[Rect] = if self.about { &[full] } else { &[] };
+        ui.beneath(covers, |ui| {
+            self.header(ui, header);
+            self.transport(ui, transport);
+            self.browser(ui, browser, live);
+            self.pages(ui, center, live);
+            self.mixer(ui, mixer);
+            self.footer(ui, footer);
+        });
+        if self.about {
+            self.about_box(ui, live, !was_open);
+        }
         if live && self.settings {
             let ctx = ui.egui();
             self.settings_window(ctx);
@@ -1042,6 +1059,18 @@ mod tests {
             }
         }
         app.browse_songs = false;
+        // The About box, open over the kit page.
+        app.tab = 0;
+        app.about = true;
+        if let Some(shot) =
+            ichos::vello::offscreen::render(SIZE, 2., iron_theme(), |ui| app.draw(ui, false))
+        {
+            if let Some(dir) = &out {
+                shot.save_png(&dir.join("about.png")).unwrap();
+            }
+        }
+        assert!(app.about, "the About box stays open with no click");
+        app.about = false;
         // The smallest window still fits the header and every panel.
         app.tab = 0;
         if let Some(shot) =
