@@ -4,7 +4,7 @@
 
 The application is built on Ichos, a path dependency at `../Ichos`. `plugin` wraps the drum processor as an Ichos instrument (`ichos::Plugin`); `ichos::standalone::Session` opens the audio device and MIDI inputs and runs it. Each articulation plays through an `ichos-sampler` `Sampler` (fixed voices, round robins, Catmull-Rom interpolation, click-free stealing). Channel EQ, compressors, the room reverb, parallel compression and the output limiter are `ichos-dsp` processors. `ichos-io` writes the WAV and reads and writes Standard MIDI Files. Symphonia decodes the original MP3s and imported files off the audio callback.
 
-The UI is drawn on the GPU with `ichos-vello` (Vello through wgpu), not HTML: its skeuomorphic skin on a graphite palette with the Iron Room copper accent. Text fields, the audio/MIDI settings window and keyboard shortcuts use the egui overlay ichos-vello draws over the panel.
+The UI is drawn on the GPU with `ichos-vello` (Vello through wgpu), not HTML: its skeuomorphic skin on a graphite palette with a copper accent. Text fields, the audio/MIDI settings window and keyboard shortcuts use the egui overlay ichos-vello draws over the panel.
 
 `content` validates and decodes the factory manifest. `model` owns projects, validation and flattened schedules. `engine` implements the shared live/offline processor and bounded control queues. `export` writes streamed WAV and SMF. `audio` owns the device session and builds kits on a worker. `ui` owns the window, history, lifecycle, device selection and workers. `main` dispatches desktop/headless operations.
 

@@ -1,7 +1,9 @@
-# Iron Room
+# Dawn of Drums
+
+![Dawn of Drums](docs/logo/dawn-of-drums-icon.png)
 
 A native Rust desktop acoustic drum sampler built on the **Ichos** audio framework, with a GPU-drawn **ichos-vello** interface.
-This is a separate implementation of Iron Room; no JUCE or browser runtime is used.
+Dawn of Drums began as Iron Room; this is a separate native implementation of it, and no JUCE or browser runtime is used.
 
 ## Included
 
@@ -29,7 +31,7 @@ cargo build --release --locked
 cargo run --release --locked
 ```
 
-**macOS:** install Xcode Command Line Tools (`xcode-select --install`), then run `python3 scripts/package.py`. This produces `dist/Iron Room.app`, including the factory assets. The app is unsigned; Developer ID signing and notarization are not included.
+**macOS:** install Xcode Command Line Tools (`xcode-select --install`), then run `python3 scripts/package.py`. This produces `dist/Dawn of Drums.app`, with its icon and the factory assets. The app is unsigned; Developer ID signing and notarization are not included.
 
 **Windows:** install the Rust MSVC toolchain and Visual Studio's **Desktop development with C++** workload. Run `python scripts/package.py`; keep `assets` beside `dawn-of-drums.exe` inside the generated portable folder. ASIO integration is not included; native output uses CPAL's configured platform backend, through Ichos.
 
@@ -60,7 +62,7 @@ Imports support mono/stereo, 8–192 kHz, at most 30 seconds/file, 32 MiB/file, 
 
 Open **Audio / MIDI** to choose output/input and reconnect. The device's default sample rate and hardware buffer configuration are used; internal processing is split into blocks no larger than 512 frames. Stereo output is required. These 512 frames are a software processing bound, not a measured round-trip latency or guaranteed hardware buffer size.
 
-Input channel 0 accepts all channels. Note mapping follows the original Iron Room defaults. CC4 selects hi-hat openness; its direction is configurable. Polyphonic pressure releases the mapped cymbal. Start playback and enable **REC** to overdub triggers into the current pattern or the pattern referred to by a song clip. Repeated clips share their source pattern. Hardware timestamps use the audio callback's clock; physical e-drum calibration remains target-device work.
+Input channel 0 accepts all channels. Note mapping follows the original Iron Room defaults, and projects still use Iron Room's `.ironroom-s` files. CC4 selects hi-hat openness; its direction is configurable. Polyphonic pressure releases the mapped cymbal. Start playback and enable **REC** to overdub triggers into the current pattern or the pattern referred to by a song clip. Repeated clips share their source pattern. Hardware timestamps use the audio callback's clock; physical e-drum calibration remains target-device work.
 
 ## Headless rendering
 

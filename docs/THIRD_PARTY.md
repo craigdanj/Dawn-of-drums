@@ -1,6 +1,6 @@
 # Credits and dependency licences
 
-The application is an independent Rust port of Iron Room, built on Ichos. No JUCE source or JUCE linkage is included.
+Dawn of Drums is an independent Rust port of Iron Room, built on Ichos. No JUCE source or JUCE linkage is included.
 
 - **Ichos:** the audio framework, its sampler, DSP, file I/O, standalone host and ichos-vello GUI; a path dependency at `../Ichos` under its own licence.
 - **Salamander Drumkit:** Alexander Holm / Rytmenpinne, CC BY-SA 3.0 Unported. Included recordings come unchanged from the existing Iron Room distribution, which trimmed/encoded the upstream recordings to MP3. Retain `assets/SAMPLE-LICENSE` and `assets/SAMPLE-README.md` with derived sample distributions. Upstream: https://github.com/studiorack/salamander-drumkit.
