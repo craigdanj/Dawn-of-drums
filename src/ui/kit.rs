@@ -9,15 +9,15 @@ use ichos::vello::{
     Choice, Led, Module, PillButton, Segmented, Selector, Stroke,
 };
 
-/// Height of the articulation strip under the kit.
-const ARTICULATION: f32 = 104.;
+/// Width of the articulation column beside the kit.
+const ARTICULATION: f32 = 270.;
 
 impl IronRoom {
     pub(super) fn kit(&mut self, ui: &mut Ui<'_>, page: Rect) {
         let pal = ui.theme().palette.clone();
         let room = Rect::from_min_max(
             page.min,
-            Pos2::new(page.right(), page.bottom() - ARTICULATION - 10.),
+            Pos2::new(page.right() - ARTICULATION - 12., page.bottom()),
         );
         let parts = Module::new("THE LIVE ROOM").radius(20.).show(ui, room);
 
@@ -76,7 +76,7 @@ impl IronRoom {
 
         self.articulation(
             ui,
-            Rect::from_min_max(Pos2::new(page.left(), room.bottom() + 10.), page.max),
+            Rect::from_min_max(Pos2::new(room.right() + 12., page.top()), page.max),
         );
     }
 
@@ -237,14 +237,31 @@ impl IronRoom {
         let lane = self.content.library.lanes[i].clone();
         let color = CHANNEL_COLORS[self.content.channel_index(i)];
         let pal = ui.theme().palette.clone();
-        let inner = Module::new(format!("ARTICULATION · {}", lane.name.to_uppercase()))
-            .radius(20.)
-            .show(ui, rect)
-            .body;
-        let cy = inner.center().y;
+        let inner = Module::new("ARTICULATION").radius(20.).show(ui, rect).body;
+        let mut y = inner.top() + 8.;
+        let (name, _) = text_elided(
+            ui,
+            Pos2::new(inner.left(), y),
+            Align2::LEFT_TOP,
+            &lane.name.to_uppercase(),
+            &font(17., 700., color),
+            inner.width(),
+        );
+        y = name.bottom() + 6.;
+        caption(
+            ui,
+            Pos2::new(inner.left(), y),
+            Align2::LEFT_TOP,
+            &format!(
+                "KEY {}  ·  MIDI NOTE {}",
+                lane.key.to_uppercase(),
+                self.project.midi[i]
+            ),
+        );
+        y += 30.;
         let options: Vec<&str> = lane.variants.iter().map(|v| v.label.as_str()).collect();
         let mut variant = self.project.variants[i];
-        let layers = Rect::from_min_size(Pos2::new(inner.left(), cy - 22.), Vec2::new(240., 44.));
+        let layers = Rect::from_min_size(Pos2::new(inner.left(), y), Vec2::new(inner.width(), 44.));
         if Selector::new(Choice::index(&mut variant, &options))
             .caption("LAYERS")
             .tint(color)
@@ -254,25 +271,27 @@ impl IronRoom {
             self.project.variants[i] = variant;
             self.changed();
         }
-        let mut x = layers.right() + 14.;
-        let import = PillButton::new("IMPORT RECORDINGS…");
-        let w = import.measure(ui).x;
-        if import.show(ui, Pos2::new(x, cy - 15.)).clicked {
+        y = layers.bottom() + 16.;
+        if PillButton::new("IMPORT RECORDINGS…")
+            .show(ui, Pos2::new(inner.left(), y))
+            .clicked
+        {
             self.import_samples();
         }
-        x += w + 12.;
+        y += 46.;
         if !self.project.custom[i].is_empty() {
-            Led::new(1.).color(TEAL).show_at(ui, Pos2::new(x + 5., cy));
-            x += 16.;
-            let r = ui.text(
-                Pos2::new(x, cy),
+            Led::new(1.)
+                .color(TEAL)
+                .show_at(ui, Pos2::new(inner.left() + 5., y + 8.));
+            ui.text(
+                Pos2::new(inner.left() + 16., y + 8.),
                 Align2::LEFT_CENTER,
                 &format!("{} custom recordings", self.project.custom[i].len()),
                 &body(12.5, pal.text),
             );
-            x = r.right() + 12.;
+            y += 26.;
             if PillButton::new("RESTORE FACTORY")
-                .show(ui, Pos2::new(x, cy - 15.))
+                .show(ui, Pos2::new(inner.left(), y))
                 .clicked
             {
                 self.checkpoint();
@@ -280,16 +299,6 @@ impl IronRoom {
                 self.sound_changed();
             }
         }
-        caption(
-            ui,
-            Pos2::new(inner.right(), cy),
-            Align2::RIGHT_CENTER,
-            &format!(
-                "KEY {}  ·  MIDI NOTE {}",
-                lane.key.to_uppercase(),
-                self.project.midi[i]
-            ),
-        );
     }
 }
 
